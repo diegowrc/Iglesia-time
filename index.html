@@ -1,0 +1,1701 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Iglesia a través del tiempo</title>
+<style>
+:root{--bg:#f6f1e7;--card:#fffdf8;--ink:#2b2620;--soft:#7a7063;--line:#ddd3c1;--acc:#6b3f23}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,"Segoe UI",sans-serif}
+header{padding:14px 18px 6px}
+h1{margin:0;font:600 28px/1.2 Georgia,serif}
+header p{margin:2px 0 0;color:var(--soft);font-size:13px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;padding:8px 18px;align-items:center}
+button,input,select,textarea{font:inherit;color:inherit;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 11px}
+button{cursor:pointer}button:hover{border-color:var(--acc)}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+button.del{color:#a32b20}
+.chip{display:inline-flex;gap:6px;align-items:center;font-size:13px;cursor:pointer}
+.sw{width:12px;height:12px;border-radius:3px;display:inline-block}
+.chip{display:inline-flex;gap:6px;align-items:center;font-size:13px;cursor:pointer}
+.sw{width:12px;height:12px;border-radius:3px;display:inline-block}
+#estado{font-size:12px;color:var(--soft);margin-left:auto}
+#vista{display:flex;margin:6px 18px 18px;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+#nombres{width:140px;flex:none;border-right:1px solid var(--line);background:var(--card)}
+#scroll{overflow-x:auto;flex:1;cursor:grab}
+#lienzo{position:relative}
+.nom{display:flex;align-items:center;padding:0 10px;border-top:1px solid var(--line);font-weight:600;font-size:13px;position:relative}
+.ejeh{height:30px}
+.carril{position:relative;border-top:1px solid var(--line)}
+.eje span{position:absolute;top:5px;font-size:12px;color:var(--soft);transform:translateX(-50%);white-space:nowrap}
+.guia{position:absolute;top:30px;bottom:0;width:1px;background:var(--line);opacity:.55}
+.linea{position:absolute;height:4px;border-radius:2px}
+.ev{position:absolute;width:0;height:0}
+.punto{position:absolute;left:-7px;top:-7px;width:14px;height:14px;border-radius:50%;border:3px solid;background:var(--card);padding:0}
+.rango{position:absolute;left:0;top:-4px;height:8px;border-radius:4px;opacity:.45}
+.tallo{position:absolute;left:0;width:1px;opacity:.5}
+.rot{position:absolute;left:-6px;width:160px;text-align:left;padding:2px 6px;border-radius:6px;font-size:12px;line-height:1.25;border-left-width:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rot b{display:block;font-size:10px;color:var(--soft);font-weight:600}
+.atenuado{opacity:.15}
+.rama{position:absolute;font-size:12px;font-weight:700;color:var(--soft);letter-spacing:.04em;white-space:nowrap}
+.term{color:var(--acc);text-decoration:underline;text-underline-offset:3px;cursor:pointer;background:none;border:0;padding:0;font:inherit}
+.term.falta{text-decoration-style:dashed;color:#a32b20}
+aside{position:absolute;width:min(340px,calc(100vw - 24px));max-height:min(420px,70vh);overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px #3b2a1a26;padding:14px 16px;display:none;z-index:5;font-size:14px}
+aside.on{display:block;animation:brota .16s ease-out}
+@keyframes brota{from{opacity:0;transform:scale(.96)}}
+.cab{display:flex;justify-content:space-between;gap:8px;min-height:20px}
+.mini{border:0;background:none;padding:0;color:var(--soft);font-size:13px}
+aside .fila button{font-size:12px;padding:3px 9px}
+aside h2{font:600 19px/1.25 Georgia,serif;margin:2px 0}
+.meta{color:var(--soft);font-size:13px}
+.texto{white-space:pre-wrap;margin:12px 0}
+.fila{display:flex;gap:8px;flex-wrap:wrap}
+dialog{border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);width:min(520px,94vw);padding:18px}
+dialog::backdrop{background:#0006}
+dialog h3{margin:0 0 10px;font:600 20px Georgia,serif}
+label{display:block;margin:9px 0;font-size:13px;font-weight:600}
+label input,label select,label textarea{display:block;width:100%;margin-top:3px;font-weight:400;font-size:15px}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.lista button{display:block;width:100%;text-align:left;margin:5px 0}
+.ayuda{font-size:12px;color:var(--soft);margin:4px 0}
+@media(max-width:600px){#nombres{width:84px}.nom{font-size:11px;padding:0 5px}#vista{margin:6px}}
+.eje{cursor:ew-resize;touch-action:none;user-select:none}
+#puntero{position:absolute;top:0;bottom:0;width:13px;margin-left:-6.5px;cursor:ew-resize;touch-action:none;z-index:1}
+#puntero::before{content:"";position:absolute;left:5.5px;top:0;bottom:0;width:2px;background:var(--ink)}
+#puntero span{position:absolute;top:3px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:12px;font-weight:600;line-height:1;padding:5px 8px;border-radius:6px;white-space:nowrap;user-select:none}
+.punto,.rot{z-index:2}
+/* todo el mapa cabe en la pantalla */
+body{height:100vh;height:100dvh;display:flex;flex-direction:column}
+header{padding:8px 18px 0}header h1{font-size:21px}header p{display:none}
+.bar{padding:4px 18px}
+#vista{flex:1 1 0;min-height:340px;overflow:hidden auto;margin-bottom:10px;align-items:flex-start}
+#scroll{overflow:auto hidden;min-width:0}
+.punto.grupo{width:22px;height:22px;left:-11px;top:-11px;border-width:2px;font-size:11px;font-weight:700;line-height:18px;text-align:center}
+.punto.marcado{box-shadow:0 0 0 3px #e8b83a}
+#globo{position:fixed;display:none;pointer-events:none;background:var(--ink);color:#fff;font-size:12px;line-height:1.35;padding:6px 9px;border-radius:8px;max-width:240px;white-space:pre-line;z-index:6}
+/* barra minimalista */
+.bar{padding:8px 18px}
+.menu{position:relative}
+.menu summary{list-style:none;display:flex;align-items:center;justify-content:center;width:38px;height:38px;border:1px solid var(--line);background:var(--card);border-radius:10px;cursor:pointer}
+.menu summary::-webkit-details-marker{display:none}
+.menu summary:hover{border-color:var(--acc)}
+.menu.mas summary{background:var(--acc);border-color:var(--acc);color:#fff;font-size:24px;line-height:1}
+.menu svg,#bEstudio svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.menu>div{position:absolute;top:44px;left:0;z-index:7;min-width:190px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px #3b2a1a26;padding:5px}
+.menu>div button{display:block;width:100%;text-align:left;border:0;background:none}
+.menu>div button:hover{background:var(--bg)}
+#bEstudio{display:flex;gap:7px;align-items:center;height:38px;border-radius:10px;margin-right:8px}
+#foco{display:none;font-size:13px;border-color:#e8b83a;border-radius:20px}
+/* listados (glosario y estudios) */
+dialog.hoja{width:min(620px,96vw);height:min(640px,90vh);padding:0;overflow:hidden}
+dialog.hoja[open]{display:flex;flex-direction:column}
+.htop{padding:16px 20px 8px;border-bottom:1px solid var(--line)}
+.htit{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.htit h3{margin:0;flex:1}
+.hoja input[type=text],.hoja input[type=search],.hoja textarea{width:100%;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;padding:6px 0;outline:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tag{font-size:12px;border-radius:20px;padding:2px 10px;background:none}
+.tag.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.hcuerpo{flex:1;overflow:auto;padding:0 20px 14px}
+.item{display:flex;align-items:flex-start;gap:8px;border-bottom:1px solid var(--line);padding:9px 0}
+.item .abrir{flex:1;min-width:0;text-align:left;border:0;background:none;padding:0}
+.item small{display:block;color:var(--soft);font-size:12px}
+.item .corto{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .texto{font-size:14px;margin:8px 0}
+.icono{border:0;background:none;padding:0 4px;color:var(--soft);font-size:16px}
+.corazon.on{color:#c0392b}
+.bola{flex:none;width:10px;height:10px;border-radius:50%;margin-top:6px}
+/* franjas finas: el mapa mide solo lo que necesita */
+#vista{flex:0 1 auto;min-height:0}
+.ejeh{height:30px}
+.linea{height:2px}
+.rango{top:-3px;height:6px;opacity:.3}
+.punto{width:11px;height:11px;left:-5.5px;top:-5.5px;border-width:2px}
+.punto.grupo{width:17px;height:17px;left:-8.5px;top:-8.5px;border-width:1.5px;font-size:10px;line-height:14px}
+.punto.marcado{box-shadow:0 0 0 2px #e8b83a}
+.punto::after{content:"";position:absolute;inset:-6px}
+.nom{font-weight:500;font-size:12px;line-height:1.2}
+.rama{font-size:10px;font-weight:600}
+</style>
+</head>
+<body>
+<header>
+  <h1>Iglesia a través del tiempo</h1>
+  <p>Mapa cronológico de estudio. Toca un punto para ver los detalles y un nombre subrayado para saber quién o qué es.</p>
+</header>
+<div class="bar">
+  <details class="menu mas"><summary aria-label="Añadir" title="Añadir">+</summary><div>
+    <button id="bEvento">Suceso</button><button id="bTermino">Persona o idea</button></div></details>
+  <details class="menu"><summary aria-label="Respaldo" title="Respaldo"><svg viewBox="0 0 24 24"><path d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v5h8V3M7 21v-7h10v7"/></svg></summary><div>
+    <button id="bExport">Guardar respaldo</button><button id="bImport">Cargar respaldo</button></div></details>
+  <details class="menu"><summary aria-label="Glosario y líneas" title="Glosario y líneas"><svg viewBox="0 0 24 24"><path d="M12 6c-2-1.500-5-2-9-1.500v14c4-.5 7 0 9 1.500 2-1.500 5-2 9-1.500v-14c-4-.5-7 0-9 1.500zM12 6v14"/></svg></summary><div>
+    <button id="bGlosario">Glosario</button><button id="bLineas">Editar líneas</button></div></details>
+  <button id="bEstudio">Estudio</button>
+  <input type="file" id="archivo" accept=".json,application/json" hidden>
+  <input id="buscar" type="search" placeholder="Buscar en el mapa…">
+  <button id="bMenos" title="Alejar">−</button><button id="bMas" title="Acercar">+</button>
+  <span id="filtros" class="fila"></span>
+  <button id="foco" title="Salir del estudio"></button>
+  <span id="estado"></span>
+</div>
+<div id="vista"><div id="nombres"></div><div id="scroll"><div id="lienzo"></div></div></div>
+<aside id="panel"></aside>
+<div id="globo"></div>
+<dialog id="dlg"></dialog>
+
+<script>
+"use strict";
+const CLAVE = "iglesia-tiempo-v1";
+const LADOS = {ambos:"Común / ambos", occidente:"Occidente", oriente:"Oriente"};
+const TIPOS = {persona:"Persona", idea:"Idea o doctrina", lugar:"Lugar", otro:"Otro", nota:"Nota de estudio"};
+const E = (id,anio,fin,linea,lado,titulo,texto) => ({id,anio,fin,linea,lado,titulo,texto});
+const T = (id,nombre,tipo,alias,texto) => ({id,nombre,tipo,alias,texto});
+
+function ejemplo(){ return {
+ "version": 1,
+ "cisma": 1054,
+ "lineas": [
+  {
+   "id": "imperios",
+   "nombre": "Imperios y reinos",
+   "color": "#c0271c"
+  },
+  {
+   "id": "doctrina",
+   "nombre": "Doctrina",
+   "color": "#2458a6"
+  },
+  {
+   "id": "iglesia",
+   "nombre": "Iglesia",
+   "color": "#7a5a1e"
+  }
+ ],
+ "eventos": [
+  {
+   "id": "e1",
+   "anio": -27,
+   "fin": null,
+   "linea": "imperios",
+   "lado": "ambos",
+   "titulo": "Comienza el Imperio romano",
+   "texto": "Augusto inaugura el régimen imperial, el escenario en el que nace el cristianismo."
+  },
+  {
+   "id": "ux0",
+   "anio": 1,
+   "fin": 300,
+   "linea": "imperios",
+   "lado": "ambos",
+   "titulo": "Panorama: Siglos I-III",
+   "texto": "Imperio romano\n\nEl cristianismo se expandió dentro de redes urbanas, comerciales y lingüísticas del Imperio. Las autoridades romanas podían perseguir a comunidades cristianas, pero las persecuciones variaron según emperador, región y periodo."
+  },
+  {
+   "id": "i1",
+   "anio": 30,
+   "fin": null,
+   "linea": "iglesia",
+   "lado": "ambos",
+   "titulo": "Pentecostés",
+   "texto": "Fecha aproximada (30 o 33). Inicio de la predicación apostólica."
+  },
+  {
+   "id": "u0",
+   "anio": 30,
+   "fin": 100,
+   "linea": "iglesia",
+   "lado": "ambos",
+   "titulo": "Nace y se expande el cristianismo",
+   "texto": "Surgimiento de comunidades cristianas a partir de la predicación de Jesús y sus seguidores.\n\nContexto: Judea y el Mediterráneo bajo dominio romano.\n\nCristianismo apostólico o primitivo: Siglo I\n\nComunidades surgidas del movimiento de Jesús y de la predicación apostólica, inicialmente dentro del mundo judío y luego extendidas por el Mediterráneo.\n\nNota: No existía todavía la estructura denominacional moderna. Las comunidades compartían vínculos, textos y prácticas, aunque también había diversidad y controversias."
+  },
+  {
+   "id": "i2",
+   "anio": 64,
+   "fin": null,
+   "linea": "iglesia",
+   "lado": "ambos",
+   "titulo": "Persecución de Nerón",
+   "texto": "Primera gran persecución en Roma, tras el incendio de la ciudad."
+  },
+  {
+   "id": "e2",
+   "anio": 70,
+   "fin": null,
+   "linea": "imperios",
+   "lado": "ambos",
+   "titulo": "Destrucción de Jerusalén",
+   "texto": "Las legiones romanas destruyen el Templo."
+  },
+  {
+   "id": "uc_Docetismo",
+   "anio": 100,
+   "fin": null,
+   "linea": "doctrina",
+   "lado": "ambos",
+   "titulo": "Docetismo",
+   "texto": "Docetismo (Primeros siglos; año de ubicación aproximado).\n\nTendencia que sostenía que la humanidad o el sufrimiento corporal de Cristo eran solo aparentes."
+  },
+  {
+   "id": "u1",
+   "anio": 101,
+   "fin": 300,
+   "linea": "iglesia",
+   "lado": "ambos",
+   "titulo": "Persecuciones y debates internos",
+   "texto": "Desarrollo de estructuras episcopales, defensa de la fe y debates sobre Cristo, la creación, la disciplina y la autoridad.\n\nContexto: Imperio romano; cristianismo todavía minoritario.\n\nNota: Las persecuciones fueron periódicas y regionales, no una persecución uniforme e ininterrumpida durante tres siglos.\n\nIglesia antigua: Siglos II-IV\n\nDesarrollo de estructuras episcopales, formulación doctrinal, expansión de comunidades y debates sobre la identidad de Cristo, la Trinidad, la autoridad y la disciplina eclesial."
+  },
+  {
+   "id": "uc_Gnosticismo",
+   "anio": 150,
+   "fin": null,
+   "linea": "doctrina",
+   "lado": "ambos",
+   "titulo": "Gnosticismo",
+   "texto": "Gnosticismo (Siglos I-III, con expresiones posteriores; año de ubicación aproximado).\n\nConjunto diverso de movimientos que daban un papel central a un conocimiento revelado o salvador y que, en algunas escuelas, distinguían radicalmente entre el mundo material y el ámbito divino."
+  },
+  {
+   "id": "uc_Montanismo",
+   "anio": 170,
+   "fin": null,
+   "linea": "doctrina",
+   "lado": "ambos",
+   "titulo": "Montanismo",
+   "texto": "Montanismo (Desde el siglo II; año de ubicación aproximado).\n\nMovimiento profético asociado a Montano y a las profetisas Priscila y Maximila; enfatizaba la actividad del Espíritu, la profecía, la disciplina rigurosa y la expectativa escatológica."
+  },
+  {
+   "id": "uc_Lapsi",
+   "anio": 251,
+   "fin": null,
+   "linea": "doctrina",
+   "lado": "ambos",
+   "titulo": "Lapsi",
+   "texto": "Lapsi (Siglo III; año de ubicación aproximado).\n\nDebate sobre cómo debía tratar la Iglesia a quienes habían cedido durante las persecuciones y realizado actos exigidos por las autoridades imperiales."
+  },
+  {
+   "id": "ux1",
+   "anio": 301,
+   "fin": 450,
+   "linea": "imperios",
+   "lado": "ambos",
+   "titulo": "Panorama: Siglos IV-V",
+   "texto": "Imperio romano y Constantinopla\n\nLa conversión de emperadores y el patrocinio imperial dieron a los concilios una dimensión política. Constantinopla creció como centro de poder, mientras Alejandría y Antioquía defendían sus propias posiciones e influencia."
+  },
+  {
+   "id": "u2",
+   "anio": 303,
+   "fin": 311,
+   "linea": "imperios",
+   "lado": "ambos",
+   "titulo": "Gran persecución de Diocleciano",
+   "texto": "Una de las persecuciones imperiales más intensas contra los cristianos.\n\nContexto: Imperio romano."
+  },
+  {
+   "id": "e3",
+   "anio": 313,
+   "fin": null,
+   "linea": "imperios",
+   "lado": "ambos",
+   "titulo": "Edicto de Milán",
+   "texto": "Se estableció una política de tolerancia religiosa y restitución de bienes confiscados a cristianos.\n\nContexto: Imperio romano bajo Constantino y Licinio.\n\nConstantino y Licinio conceden libertad de culto a los cristianos."
+  },
+  {
+   "id": "uc_Arrianismo",
+   "anio": 318,
+   "fin": null,
+   "linea": "doctrina",
+   "lado": "ambos",
+   "titulo": "Arrianismo",
+   "texto": "Arrianismo (Siglo IV; año de ubicación aproximado).\n\nEnseñanza asociada a Arrio que subordinaba al Hijo al Padre de tal manera que el Hijo no era eterno ni consustancial al Padre en el sentido niceno."
+  },
+  {
+   "id": "d1",
+   "anio": 325,
+   "fin": null,
+   "linea": "doctrina",
+   "lado": "ambos",
+   "titulo": "Concilio de Nicea I",
+   "texto": "Condena del arrianismo y afirmación de que el Hijo es consustancial al Padre.\n\nContexto: Convocado por Constantino.\n\nNota: El credo fue producido por el concilio; no fue escrito por Atanasio.\n\nResponde al Arrianismo."
+  },
+  {
+   "id": "u5",
+   "anio": 330,
+   "fin": null,
+   "linea": "imperios",
+   "lado": "oriente",
+   "titulo": "Constantinopla, capital imperial",
+   "texto": "La ciudad adquirió creciente importancia política y eclesiástica.\n\nContexto: Imperio romano oriental."
+  },
+  {
+   "id": "uc_Pneumatómacos",
+   "anio": 360,
+   "fin": null,
+   "linea": "doctrina",
+   "lado": "ambos",
+   "titulo": "Pneumatómacos",
+   "texto": "Pneumatómacos (Siglo IV; año de ubicación aproximado).\n\nCorrientes que negaban o reducían la plena divinidad del Espíritu Santo."
+  },
+  {
+   "id": "uc_Apolinarismo",
+   "anio": 370,
+   "fin": null,
+   "linea": "doctrina",
+   "lado": "ambos",
+   "titulo": "Apolinarismo",
+   "texto": "Apolinarismo (Siglo IV; año de ubicación aproximado).\n\nEnseñanza asociada a Apolinar de Laodicea que comprometía la integridad de la humanidad de Cristo al atribuir al Logos el lugar de la mente o principio racional humano."
+  },
+  {
+   "id": "e4",
+   "anio": 380,
+   "fin": null,
+   "linea": "imperios",
+   "lado": "ambos",
+   "titulo": "Edicto de Tesalónica",
+   "texto": "El cristianismo niceno fue proclamado norma religiosa imperial.\n\nContexto: Teodosio I y el Imperio romano.\n\nNota: No significa que todo el Imperio se volviera cristiano de manera instantánea."
+  },
+  {
+   "id": "d2",
+   "anio": 381,
+   "fin": null,
+   "linea": "doctrina",
+   "lado": "ambos",
+   "titulo": "Concilio de Constantinopla I",
+   "texto": "Desarrollo de la formulación trinitaria y afirmación de la divinidad del Espíritu Santo; se asocia con la forma del Credo niceno-constantinopolitano.\n\nContexto: Imperio romano oriental."
+  },
+  {
+   "id": "d3",
+   "anio": 431,
+   "fin": null,
+   "linea": "doctrina",
+   "lado": "ambos",
+   "titulo": "Concilio de Éfeso",
+   "texto": "Controversia de Nestorio, Cirilo de Alejandría y el título Theotokos.\n\nContexto: Imperio romano oriental; rivalidad entre sedes y tensiones imperiales.\n\nCondena el Nestorianismo y reconoce a María como Theotokos (Madre de Dios)."
+  },
+  {
+   "id": "up2",
+   "anio": 431,
+   "fin": null,
+   "linea": "iglesia",
+   "lado": "oriente",
+   "titulo": "Iglesia Asiria del Oriente",
+   "texto": "Siglos V en adelante\n\nTradición cristiana oriental cuya separación institucional respecto de otras iglesias se desarrolló en el contexto de las controversias cristológicas del siglo V y de las fronteras entre los imperios romano y persa.\n\nNota: A menudo fue llamada 'nestoriana', pero esa etiqueta es simplificadora y no debe sustituir la descripción de su propia tradición teológica."
+  },
+  {
+   "id": "d4",
+   "anio": 451,
+   "fin": null,
+   "linea": "doctrina",
+   "lado": "ambos",
+   "titulo": "Concilio de Calcedonia",
+   "texto": "Definición cristológica de una persona en dos naturalezas; no aceptación por varias iglesias orientales.\n\nContexto: Imperio romano oriental.\n\nFrente al Monofisismo. Ver también Miafisismo."
+  },
+  {
+   "id": "up3",
+   "anio": 451,
+   "fin": null,
+   "linea": "iglesia",
+   "lado": "oriente",
+   "titulo": "Iglesias ortodoxas orientales no calcedonianas",
+   "texto": "Desde los siglos V-VI\n\nIncluyen las tradiciones copta, armenia, siríaca, etíope, eritrea y la Iglesia ortodoxa siria de Malankara. No aceptaron la definición de Calcedonia de 451.\n\nNota: Su cristología suele describirse como miafisita; no debe confundirse automáticamente con el monofisismo eutiquiano extremo."
+  },
+  {
+   "id": "ux2",
+   "anio": 451,
+   "fin": 600,
+   "linea": "imperios",
+   "lado": "ambos",
+   "titulo": "Panorama: Siglos V-VI",
+   "texto": "Occidente latino y Oriente bizantino\n\nLa fragmentación política de Occidente contrastó con la continuidad del Imperio romano oriental. Las controversias cristológicas se desarrollaron en un mundo de rivalidades entre sedes y fronteras imperiales."
+  },
+  {
+   "id": "e5",
+   "anio": 476,
+   "fin": null,
+   "linea": "imperios",
+   "lado": "occidente",
+   "titulo": "Cae Roma de Occidente",
+   "texto": "El poder político occidental se fragmentó en reinos; el Imperio romano oriental continuó.\n\nContexto: Europa occidental.\n\nEs depuesto Rómulo Augústulo."
+  },
+  {
+   "id": "u11",
+   "anio": 527,
+   "fin": 565,
+   "linea": "imperios",
+   "lado": "oriente",
+   "titulo": "Reinado de Justiniano",
+   "texto": "Intentos de reconquista de territorios occidentales, legislación imperial y participación intensa del emperador en asuntos eclesiásticos.\n\nContexto: Imperio bizantino."
+  },
+  {
+   "id": "u12",
+   "anio": 541,
+   "fin": null,
+   "linea": "imperios",
+   "lado": "oriente",
+   "titulo": "Peste de Justiniano",
+   "texto": "Crisis demográfica, económica y social que afectó al mundo tardoantiguo.\n\nContexto: Mediterráneo y regiones del Imperio bizantino."
+  },
+  {
+   "id": "ux3",
+   "anio": 601,
+   "fin": 750,
+   "linea": "imperios",
+   "lado": "ambos",
+   "titulo": "Panorama: Siglos VII-VIII",
+   "texto": "Bizancio, Persia, califatos y Mediterráneo\n\nLas guerras bizantino-sasánidas debilitaron a ambos imperios antes de la expansión islámica. Comunidades cristianas de Siria, Egipto, Palestina y Persia quedaron bajo nuevas autoridades, pero no desaparecieron."
+  },
+  {
+   "id": "u13",
+   "anio": 602,
+   "fin": 628,
+   "linea": "imperios",
+   "lado": "oriente",
+   "titulo": "Guerra bizantino-sasánida",
+   "texto": "Conflicto devastador que debilitó a ambos imperios antes de las conquistas islámicas.\n\nContexto: Imperios bizantino y sasánida."
+  },
+  {
+   "id": "u14",
+   "anio": 622,
+   "fin": null,
+   "linea": "imperios",
+   "lado": "oriente",
+   "titulo": "Hégira",
+   "texto": "Migración de Mahoma y sus seguidores de La Meca a Medina; fecha que marca el inicio de la era del calendario islámico.\n\nContexto: Arabia.\n\nNota: La formalización del calendario como institución ocurrió posteriormente."
+  },
+  {
+   "id": "e6",
+   "anio": 632,
+   "fin": 750,
+   "linea": "imperios",
+   "lado": "ambos",
+   "titulo": "Expansión islámica",
+   "texto": "Territorios cristianos históricos pasaron progresivamente a gobiernos musulmanes; las comunidades cristianas continuaron existiendo bajo nuevas autoridades.\n\nContexto: Oriente Medio, Egipto, Persia y norte de África."
+  },
+  {
+   "id": "uc_Monotelismo",
+   "anio": 638,
+   "fin": null,
+   "linea": "doctrina",
+   "lado": "ambos",
+   "titulo": "Monotelismo",
+   "texto": "Monotelismo (Siglo VII; debate culminante en 680-681; año de ubicación aproximado).\n\nIntento de expresar la unidad de Cristo afirmando una sola voluntad en él."
+  },
+  {
+   "id": "u16",
+   "anio": 680,
+   "fin": 681,
+   "linea": "doctrina",
+   "lado": "ambos",
+   "titulo": "Concilio de Constantinopla III",
+   "texto": "Rechazo del monotelismo y afirmación de dos voluntades en Cristo.\n\nContexto: Imperio bizantino."
+  },
+  {
+   "id": "u17",
+   "anio": 711,
+   "fin": null,
+   "linea": "imperios",
+   "lado": "occidente",
+   "titulo": "Conquista musulmana de Hispania",
+   "texto": "Transformación política y religiosa de la península; no implicó conversión inmediata de toda la población.\n\nContexto: Península ibérica."
+  },
+  {
+   "id": "d5",
+   "anio": 726,
+   "fin": 787,
+   "linea": "doctrina",
+   "lado": "oriente",
+   "titulo": "Primera fase iconoclasta",
+   "texto": "Conflicto sobre imágenes religiosas, autoridad imperial y práctica eclesial.\n\nContexto: Imperio bizantino."
+  },
+  {
+   "id": "ux4",
+   "anio": 751,
+   "fin": 1000,
+   "linea": "imperios",
+   "lado": "ambos",
+   "titulo": "Panorama: Siglos VIII-X",
+   "texto": "Europa occidental y mundo franco\n\nLa alianza entre papado y francos fortaleció el poder temporal y diplomático de Roma. La coronación de Carlomagno en 800 fue un hito en la relación entre autoridad religiosa e imperial."
+  },
+  {
+   "id": "u19",
+   "anio": 787,
+   "fin": null,
+   "linea": "doctrina",
+   "lado": "ambos",
+   "titulo": "Concilio de Nicea II",
+   "texto": "Defensa de la veneración de imágenes, diferenciándola de la adoración debida a Dios.\n\nContexto: Imperio bizantino."
+  },
+  {
+   "id": "e7",
+   "anio": 800,
+   "fin": null,
+   "linea": "imperios",
+   "lado": "occidente",
+   "titulo": "Coronación de Carlomagno",
+   "texto": "Fortalecimiento de la relación entre el papado y el poder franco.\n\nContexto: Europa occidental; papado y reino franco."
+  },
+  {
+   "id": "u_icon2",
+   "anio": 815,
+   "fin": 843,
+   "linea": "doctrina",
+   "lado": "oriente",
+   "titulo": "Segunda fase iconoclasta",
+   "texto": "Vuelve la Iconoclasia. La restauración definitiva de las imágenes se conmemora en 843."
+  },
+  {
+   "id": "u21",
+   "anio": 843,
+   "fin": null,
+   "linea": "imperios",
+   "lado": "occidente",
+   "titulo": "Tratado de Verdún",
+   "texto": "División del imperio entre los herederos de Carlomagno.\n\nContexto: Imperio carolingio."
+  },
+  {
+   "id": "u22",
+   "anio": 962,
+   "fin": null,
+   "linea": "imperios",
+   "lado": "occidente",
+   "titulo": "Coronación de Otón I",
+   "texto": "Hito convencional en la formación del Sacro Imperio Romano Germánico.\n\nContexto: Europa central.\n\nNota: La estructura política se desarrolló gradualmente."
+  },
+  {
+   "id": "ux5",
+   "anio": 1001,
+   "fin": 1300,
+   "linea": "imperios",
+   "lado": "ambos",
+   "titulo": "Panorama: Siglos XI-XIII",
+   "texto": "Europa occidental, Bizancio y Mediterráneo oriental\n\nReformas papales, conflictos de investiduras, cruzadas y rivalidades entre potencias cristianas y musulmanas. El saqueo de Constantinopla en 1204 agravó la división entre Oriente y Occidente."
+  },
+  {
+   "id": "u23",
+   "anio": 1014,
+   "fin": null,
+   "linea": "doctrina",
+   "lado": "occidente",
+   "titulo": "El Filioque entra en la liturgia romana",
+   "texto": "Hito en una controversia que ya llevaba siglos desarrollándose.\n\nContexto: Roma y Occidente latino."
+  },
+  {
+   "id": "i3",
+   "anio": 1054,
+   "fin": null,
+   "linea": "iglesia",
+   "lado": "ambos",
+   "titulo": "Gran Cisma de Oriente y Occidente",
+   "texto": "Hito simbólico de la separación entre las tradiciones católica romana y ortodoxa bizantina.\n\nContexto: Roma y Constantinopla.\n\nExcomuniones mutuas entre los legados del papa y el patriarca Miguel Cerulario. Influyeron el Filioque y la autoridad del papa."
+  },
+  {
+   "id": "up4",
+   "anio": 1054,
+   "fin": null,
+   "linea": "iglesia",
+   "lado": "ambos",
+   "titulo": "Iglesia católica romana y tradición ortodoxa bizantina",
+   "texto": "Desde la separación gradual entre Roma y Constantinopla\n\nLa separación entre Oriente y Occidente fue un proceso de siglos, cuyo hito convencional es 1054. Las diferencias principales incluyeron la autoridad papal, el Filioque, la cultura eclesial y las relaciones políticas."
+  },
+  {
+   "id": "u25",
+   "anio": 1073,
+   "fin": 1122,
+   "linea": "iglesia",
+   "lado": "occidente",
+   "titulo": "Reforma gregoriana e investiduras",
+   "texto": "Conflicto sobre la autoridad para nombrar obispos y la relación entre poder secular y eclesiástico.\n\nContexto: Europa occidental."
+  },
+  {
+   "id": "e8",
+   "anio": 1095,
+   "fin": 1291,
+   "linea": "imperios",
+   "lado": "ambos",
+   "titulo": "Las Cruzadas",
+   "texto": "Inicio de la Primera Cruzada; las cruzadas fueron movimientos diversos y no todas tuvieron como destino Tierra Santa.\n\nContexto: Europa occidental y Mediterráneo oriental.\n\nCampañas militares impulsadas desde Occidente.\n\nLlamamiento a la Primera Cruzada"
+  },
+  {
+   "id": "u29",
+   "anio": 1201,
+   "fin": 1400,
+   "linea": "doctrina",
+   "lado": "occidente",
+   "titulo": "Escolástica",
+   "texto": "Método de reflexión teológica y filosófica que integró debate lógico y fuentes de autoridad; Tomás de Aquino fue una figura destacada.\n\nContexto: Universidades medievales europeas."
+  },
+  {
+   "id": "u27",
+   "anio": 1204,
+   "fin": null,
+   "linea": "imperios",
+   "lado": "ambos",
+   "titulo": "Saqueo de Constantinopla",
+   "texto": "Profundizó la ruptura y la hostilidad entre cristianos orientales y occidentales.\n\nContexto: Cuarta Cruzada."
+  },
+  {
+   "id": "u28",
+   "anio": 1215,
+   "fin": null,
+   "linea": "imperios",
+   "lado": "occidente",
+   "titulo": "Magna Carta",
+   "texto": "Limitó ciertos poderes del rey frente a sectores de la nobleza; no debe presentarse como democracia moderna.\n\nContexto: Inglaterra."
+  },
+  {
+   "id": "u30",
+   "anio": 1231,
+   "fin": null,
+   "linea": "iglesia",
+   "lado": "occidente",
+   "titulo": "Procedimientos inquisitoriales",
+   "texto": "Desarrollo progresivo de mecanismos eclesiásticos para investigar y juzgar herejías.\n\nContexto: Europa occidental.\n\nNota: No reducir su institucionalización a un único acto o año."
+  },
+  {
+   "id": "ux6",
+   "anio": 1301,
+   "fin": 1500,
+   "linea": "imperios",
+   "lado": "ambos",
+   "titulo": "Panorama: Siglos XIV-XV",
+   "texto": "Europa occidental y oriental\n\nPapado de Aviñón, Cisma de Occidente, peste, guerras dinásticas, crisis de autoridad, caída de Constantinopla y expansión de la imprenta."
+  },
+  {
+   "id": "u31",
+   "anio": 1309,
+   "fin": 1377,
+   "linea": "iglesia",
+   "lado": "occidente",
+   "titulo": "Papado de Aviñón",
+   "texto": "Residencia de los papas en Aviñón y tensiones sobre independencia y poder político.\n\nContexto: Francia y papado."
+  },
+  {
+   "id": "u32",
+   "anio": 1337,
+   "fin": 1453,
+   "linea": "imperios",
+   "lado": "occidente",
+   "titulo": "Guerra de los Cien Años",
+   "texto": "Conflicto dinástico y territorial que afectó profundamente a Europa occidental.\n\nContexto: Inglaterra y Francia."
+  },
+  {
+   "id": "u33",
+   "anio": 1347,
+   "fin": 1353,
+   "linea": "imperios",
+   "lado": "ambos",
+   "titulo": "Peste Negra",
+   "texto": "Catástrofe demográfica y social con efectos sobre la economía, la religiosidad y las instituciones.\n\nContexto: Europa, norte de África y Asia occidental."
+  },
+  {
+   "id": "u34",
+   "anio": 1378,
+   "fin": 1417,
+   "linea": "iglesia",
+   "lado": "occidente",
+   "titulo": "Cisma de Occidente",
+   "texto": "Existencia de papas rivales y crisis de autoridad en Occidente.\n\nContexto: Iglesia latina."
+  },
+  {
+   "id": "u35",
+   "anio": 1414,
+   "fin": 1418,
+   "linea": "iglesia",
+   "lado": "occidente",
+   "titulo": "Concilio de Constanza",
+   "texto": "Contribuyó a resolver el Cisma de Occidente y abordó debates sobre autoridad conciliar y reforma.\n\nContexto: Europa occidental."
+  },
+  {
+   "id": "u36",
+   "anio": 1415,
+   "fin": null,
+   "linea": "iglesia",
+   "lado": "occidente",
+   "titulo": "Ejecución de Jan Hus",
+   "texto": "Figura precursora de movimientos de reforma religiosa en Europa central.\n\nContexto: Bohemia y Concilio de Constanza."
+  },
+  {
+   "id": "u37",
+   "anio": 1450,
+   "fin": null,
+   "linea": "imperios",
+   "lado": "occidente",
+   "titulo": "Imprenta de Gutenberg",
+   "texto": "Facilitó la circulación de textos, ideas humanistas y escritos de la Reforma.\n\nContexto: Europa occidental."
+  },
+  {
+   "id": "e9",
+   "anio": 1453,
+   "fin": null,
+   "linea": "imperios",
+   "lado": "oriente",
+   "titulo": "Caída de Constantinopla",
+   "texto": "Fin del Imperio bizantino como Estado; Constantinopla continuó siendo un centro cristiano importante bajo dominio otomano.\n\nContexto: Imperio otomano."
+  },
+  {
+   "id": "u39",
+   "anio": 1478,
+   "fin": null,
+   "linea": "iglesia",
+   "lado": "occidente",
+   "titulo": "Inquisición española",
+   "texto": "Institución vinculada al proyecto de uniformidad religiosa de la monarquía.\n\nContexto: Monarquía hispánica."
+  },
+  {
+   "id": "u40",
+   "anio": 1492,
+   "fin": null,
+   "linea": "imperios",
+   "lado": "occidente",
+   "titulo": "Granada y expulsión de los judíos",
+   "texto": "Hitos distintos dentro de la consolidación política y religiosa de los reinos hispánicos.\n\nContexto: Monarquía hispánica."
+  },
+  {
+   "id": "ux7",
+   "anio": 1501,
+   "fin": 1600,
+   "linea": "imperios",
+   "lado": "ambos",
+   "titulo": "Panorama: Siglo XVI",
+   "texto": "Sacro Imperio, Inglaterra, Francia, Escocia y otros territorios europeos\n\nLa Reforma se desarrolló junto a la consolidación de monarquías, principados y Estados territoriales. Los gobernantes tuvieron incentivos religiosos, políticos, económicos y jurisdiccionales para apoyar o rechazar reformas."
+  },
+  {
+   "id": "i4",
+   "anio": 1517,
+   "fin": null,
+   "linea": "iglesia",
+   "lado": "occidente",
+   "titulo": "Las 95 tesis de Lutero",
+   "texto": "Hito convencional del inicio de la Reforma protestante; crítica a las indulgencias y debate sobre autoridad y salvación.\n\nContexto: Sacro Imperio Romano Germánico.\n\nReforma protestante: Siglo XVI\n\nConjunto de movimientos de reforma y ruptura con Roma que dieron lugar a tradiciones luteranas, reformadas, anabaptistas y anglicanas, entre otras.\n\nNota: No fue un movimiento único ni doctrinalmente uniforme. El anglicanismo comenzó con una ruptura jurisdiccional y desarrolló su identidad doctrinal a lo largo del tiempo."
+  },
+  {
+   "id": "u42",
+   "anio": 1521,
+   "fin": null,
+   "linea": "iglesia",
+   "lado": "occidente",
+   "titulo": "Dieta de Worms",
+   "texto": "Lutero fue llamado a retractarse y quedó en conflicto con la autoridad imperial y eclesiástica.\n\nContexto: Sacro Imperio Romano Germánico."
+  },
+  {
+   "id": "ur_Luteranismo",
+   "anio": 1521,
+   "fin": null,
+   "linea": "iglesia",
+   "lado": "occidente",
+   "titulo": "Nace el luteranismo",
+   "texto": "Reforma asociada a Martín Lutero en territorios germanos.\n\nVer Luteranismo."
+  },
+  {
+   "id": "ur_Tradición reformada",
+   "anio": 1523,
+   "fin": null,
+   "linea": "iglesia",
+   "lado": "occidente",
+   "titulo": "Tradición reformada",
+   "texto": "Desarrollo en Suiza y otros territorios europeos, asociado especialmente a Zwinglio y Calvino.\n\nVer Tradición reformada."
+  },
+  {
+   "id": "u43",
+   "anio": 1524,
+   "fin": 1525,
+   "linea": "imperios",
+   "lado": "occidente",
+   "titulo": "Guerra de los Campesinos",
+   "texto": "Levantamiento social complejo que coincidió con la Reforma, pero no fue simplemente una guerra religiosa ni contó con el apoyo de Lutero.\n\nContexto: Territorios germanos."
+  },
+  {
+   "id": "ur_Anabaptismo",
+   "anio": 1525,
+   "fin": null,
+   "linea": "iglesia",
+   "lado": "occidente",
+   "titulo": "Anabaptismo",
+   "texto": "Movimientos radicales de la Reforma del siglo XVI.\n\nVer Anabaptismo."
+  },
+  {
+   "id": "u44",
+   "anio": 1530,
+   "fin": null,
+   "linea": "doctrina",
+   "lado": "occidente",
+   "titulo": "Confesión de Augsburgo",
+   "texto": "Declaración doctrinal central del luteranismo.\n\nContexto: Sacro Imperio Romano Germánico."
+  },
+  {
+   "id": "u45",
+   "anio": 1534,
+   "fin": null,
+   "linea": "iglesia",
+   "lado": "occidente",
+   "titulo": "Acta de Supremacía",
+   "texto": "Ruptura jurisdiccional con Roma y afirmación de la supremacía real sobre la Iglesia de Inglaterra.\n\nContexto: Inglaterra.\n\nNota: La identidad doctrinal protestante del anglicanismo se desarrolló en etapas posteriores.\n\nAnglicanismo: Ruptura jurisdiccional de Inglaterra con Roma bajo Enrique VIII.\n\nVer Anglicanismo."
+  },
+  {
+   "id": "u46",
+   "anio": 1536,
+   "fin": null,
+   "linea": "doctrina",
+   "lado": "occidente",
+   "titulo": "La «Institución» de Calvino",
+   "texto": "Obra importante en el desarrollo de la tradición reformada.\n\nContexto: Reforma reformada."
+  },
+  {
+   "id": "i5",
+   "anio": 1545,
+   "fin": 1563,
+   "linea": "iglesia",
+   "lado": "occidente",
+   "titulo": "Concilio de Trento",
+   "texto": "Reforma interna católica, definición doctrinal y respuesta a cuestiones planteadas por los reformadores.\n\nContexto: Iglesia católica y Reforma.\n\nNota: La expresión 'Contrarreforma' no debe ocultar las reformas católicas internas.\n\nRespuesta católica a la Reforma."
+  },
+  {
+   "id": "u48",
+   "anio": 1546,
+   "fin": 1547,
+   "linea": "imperios",
+   "lado": "occidente",
+   "titulo": "Guerra de Esmalcalda",
+   "texto": "Conflicto político-militar entre el emperador Carlos V y fuerzas protestantes.\n\nContexto: Sacro Imperio Romano Germánico."
+  },
+  {
+   "id": "u49",
+   "anio": 1555,
+   "fin": null,
+   "linea": "imperios",
+   "lado": "occidente",
+   "titulo": "Paz de Augsburgo",
+   "texto": "Reconoció legalmente el catolicismo y el luteranismo en el Imperio.\n\nContexto: Sacro Imperio Romano Germánico.\n\nCuius regio, eius religio: la confesión del gobernante determinaba la confesión oficial del territorio.\n\nLímite: No reconoció el calvinismo ni estableció libertad religiosa individual moderna."
+  },
+  {
+   "id": "u50",
+   "anio": 1560,
+   "fin": null,
+   "linea": "iglesia",
+   "lado": "occidente",
+   "titulo": "Reforma escocesa",
+   "texto": "Consolidación de una iglesia reformada de orientación presbiteriana.\n\nContexto: Escocia."
+  },
+  {
+   "id": "u51",
+   "anio": 1562,
+   "fin": 1598,
+   "linea": "imperios",
+   "lado": "occidente",
+   "titulo": "Guerras de religión en Francia",
+   "texto": "Conflictos entre católicos y protestantes hugonotes, combinados con rivalidades dinásticas y políticas.\n\nContexto: Francia."
+  },
+  {
+   "id": "i6",
+   "anio": 1589,
+   "fin": null,
+   "linea": "iglesia",
+   "lado": "oriente",
+   "titulo": "Patriarcado de Moscú",
+   "texto": "La Iglesia rusa obtiene su propio patriarcado."
+  },
+  {
+   "id": "u52",
+   "anio": 1600,
+   "fin": null,
+   "linea": "iglesia",
+   "lado": "occidente",
+   "titulo": "Ramas de la Reforma consolidadas",
+   "texto": "Luteranismo, tradiciones reformadas/calvinistas, anabaptistas y anglicanismo desarrollaron instituciones y confesiones diferenciadas.\n\nContexto: Europa occidental y central."
+  },
+  {
+   "id": "u_vat1",
+   "anio": 1870,
+   "fin": null,
+   "linea": "iglesia",
+   "lado": "occidente",
+   "titulo": "Concilio Vaticano I",
+   "texto": "Definió la primacía de jurisdicción universal y la infalibilidad papal bajo condiciones específicas. Ver Primacía de Roma."
+  },
+  {
+   "id": "i7",
+   "anio": 1962,
+   "fin": 1965,
+   "linea": "iglesia",
+   "lado": "occidente",
+   "titulo": "Concilio Vaticano II",
+   "texto": "Gran renovación de la Iglesia católica."
+  }
+ ],
+ "terminos": [
+  {
+   "id": "t1",
+   "nombre": "Carlomagno",
+   "tipo": "persona",
+   "alias": [
+    "Carlo Magno"
+   ],
+   "texto": "Rey de los francos (desde 768), coronado emperador en el año 800 por el papa. Impulsó la reforma de la Iglesia y la educación en su reino. Murió en 814."
+  },
+  {
+   "id": "t2",
+   "nombre": "Nestorianismo",
+   "tipo": "idea",
+   "alias": [
+    "Nestorismo"
+   ],
+   "texto": "Siglo V; Concilio de Éfeso, 431\n\nControversia sobre cómo expresar la unidad de la persona de Cristo y la distinción de su divinidad y humanidad. Nestorio se opuso a usos de Theotokos que consideraba problemáticos y sus adversarios, especialmente Cirilo de Alejandría, entendieron que su lenguaje dividía excesivamente a Cristo.\n\nResultado: El Concilio de Éfeso condenó a Nestorio y afirmó la unidad personal de Cristo.\n\nMatiz: No es riguroso afirmar sin explicación que Nestorio enseñaba literalmente dos Cristos o dos personas. La controversia tuvo dimensiones terminológicas, teológicas y políticas.\n\nTheotokos: Portadora de Dios o Madre de Dios; título que afirma que quien nació de María es la persona del Verbo encarnado.\n\nChristotokos: Portadora de Cristo; expresión que Nestorio prefería en el debate, por sus preocupaciones cristológicas.\n\nAdemás: Doctrina asociada a Nestorio que separaba tanto lo divino y lo humano en Cristo que parecía hablar de dos personas. Fue condenada en Éfeso (431). Los historiadores discuten si el propio Nestorio enseñaba exactamente eso."
+  },
+  {
+   "id": "t3",
+   "nombre": "Nestorio",
+   "tipo": "persona",
+   "alias": [],
+   "texto": "Patriarca de Constantinopla (428–431). Rechazaba llamar a María Theotokos y prefería «Madre de Cristo»."
+  },
+  {
+   "id": "t4",
+   "nombre": "Arrianismo",
+   "tipo": "idea",
+   "alias": [],
+   "texto": "Siglo IV\n\nEnseñanza asociada a Arrio que subordinaba al Hijo al Padre de tal manera que el Hijo no era eterno ni consustancial al Padre en el sentido niceno.\n\nFórmula: Hubo un tiempo en que el Hijo no existía.\n\nRespuesta de Nicea: El Concilio de Nicea (325) afirmó que el Hijo es 'engendrado, no creado' y homoousios, es decir, de la misma esencia o consustancial al Padre.\n\nResultado: Condenado en Nicea, aunque el conflicto continuó durante décadas y tuvo apoyo de distintos emperadores y obispos.\n\nMatiz: No debe afirmarse que Nicea resolvió inmediatamente toda la controversia.\n\nAdemás: Enseñanza de Arrio: el Hijo es una criatura, la primera y más alta, y no es eterno como el Padre."
+  },
+  {
+   "id": "t5",
+   "nombre": "Monofisismo",
+   "tipo": "idea",
+   "alias": [],
+   "texto": "Idea de que en Cristo hay una sola naturaleza, la divina, que absorbe a la humana. Las iglesias ortodoxas orientales (copta, armenia y otras) rechazan esta etiqueta y se describen como miafisitas."
+  },
+  {
+   "id": "t6",
+   "nombre": "Constantino",
+   "tipo": "persona",
+   "alias": [],
+   "texto": "Emperador romano (306–337). Favoreció al cristianismo y convocó el Concilio de Nicea."
+  },
+  {
+   "id": "t7",
+   "nombre": "Concilio ecuménico",
+   "tipo": "idea",
+   "alias": [],
+   "texto": "Asamblea de obispos considerada representativa de toda la Iglesia, para definir doctrina y disciplina."
+  },
+  {
+   "id": "t8",
+   "nombre": "Iconoclasia",
+   "tipo": "idea",
+   "alias": [
+    "iconoclasta",
+    "iconoclastas"
+   ],
+   "texto": "Siglos VIII-IX\n\nControversias sobre el uso y veneración de imágenes religiosas en el Imperio bizantino.\n\nResultado: El Segundo Concilio de Nicea (787) defendió la veneración de imágenes, distinguiéndola de la adoración debida solo a Dios. La controversia tuvo una segunda fase iconoclasta y la restauración definitiva de las imágenes se conmemora en 843.\n\nAdemás: Rechazo y destrucción de imágenes religiosas. El segundo Concilio de Nicea (787) defendió su veneración."
+  },
+  {
+   "id": "t9",
+   "nombre": "Filioque",
+   "tipo": "idea",
+   "alias": [],
+   "texto": "Desde el siglo VI; conflicto entre Oriente y Occidente durante siglos\n\nExpresión latina 'y del Hijo', añadida al Credo para expresar que el Espíritu Santo procede del Padre y del Hijo.\n\nOrigen: Se difundió en Occidente, con un hito temprano en el Concilio de Toledo de 589; pasó al mundo franco y fue incorporada al uso litúrgico romano en 1014.\n\nPosición oriental: La tradición ortodoxa sostiene que el Espíritu procede del Padre, y objeta tanto la formulación teológica como la modificación unilateral del Credo.\n\nPosición occidental: La tradición latina entiende que el Espíritu procede del Padre y del Hijo como de un único principio, no como de dos fuentes independientes.\n\nMatiz: La cuestión fue teológica y también disciplinar: quién tenía autoridad para modificar el texto del Credo.\n\nAdemás: Palabra latina que significa «y del Hijo», añadida en Occidente al credo sobre la procedencia del Espíritu Santo. Oriente la rechaza."
+  },
+  {
+   "id": "t10",
+   "nombre": "Martín Lutero",
+   "tipo": "persona",
+   "alias": [
+    "Lutero"
+   ],
+   "texto": "Monje agustino alemán (1483–1546), iniciador de la Reforma protestante."
+  },
+  {
+   "id": "ut10",
+   "nombre": "Gnosticismo",
+   "tipo": "idea",
+   "alias": [
+    "Gnosticismos",
+    "gnósticas"
+   ],
+   "texto": "Siglos I-III, con expresiones posteriores\n\nConjunto diverso de movimientos que daban un papel central a un conocimiento revelado o salvador y que, en algunas escuelas, distinguían radicalmente entre el mundo material y el ámbito divino.\n\nDebate: Algunas corrientes presentaban problemas para la comprensión cristiana de la creación, la encarnación y la salvación.\n\nResultado: Diversas formas fueron rechazadas por los principales obispos y escritores de la gran Iglesia.\n\nMatiz: No fue una doctrina única; algunas escuelas se solaparon con tendencias docetas."
+  },
+  {
+   "id": "ut11",
+   "nombre": "Docetismo",
+   "tipo": "idea",
+   "alias": [
+    "docetas"
+   ],
+   "texto": "Primeros siglos\n\nTendencia que sostenía que la humanidad o el sufrimiento corporal de Cristo eran solo aparentes.\n\nDebate: La afirmación de que Cristo asumió una humanidad real y sufrió realmente.\n\nResultado: Rechazado por la corriente mayoritaria del cristianismo antiguo.\n\nMatiz: No es sinónimo de gnosticismo, aunque algunas corrientes gnósticas fueron docetas."
+  },
+  {
+   "id": "ut12",
+   "nombre": "Montanismo",
+   "tipo": "idea",
+   "alias": [],
+   "texto": "Desde el siglo II\n\nMovimiento profético asociado a Montano y a las profetisas Priscila y Maximila; enfatizaba la actividad del Espíritu, la profecía, la disciplina rigurosa y la expectativa escatológica.\n\nResultado: Fue rechazado por buena parte de la Iglesia antigua.\n\nMatiz: Conviene estudiarlo en su contexto de profecía, autoridad y disciplina, no reducirlo a una etiqueta."
+  },
+  {
+   "id": "ut13",
+   "nombre": "Lapsi",
+   "tipo": "idea",
+   "alias": [],
+   "texto": "Siglo III\n\nDebate sobre cómo debía tratar la Iglesia a quienes habían cedido durante las persecuciones y realizado actos exigidos por las autoridades imperiales.\n\nDebate: La posibilidad de readmisión, la penitencia y la autoridad para reconciliar a quienes habían fallado.\n\nResultado: Contribuyó al desarrollo de prácticas penitenciales y debates sobre la disciplina eclesial."
+  },
+  {
+   "id": "ut14",
+   "nombre": "Apolinarismo",
+   "tipo": "idea",
+   "alias": [],
+   "texto": "Siglo IV\n\nEnseñanza asociada a Apolinar de Laodicea que comprometía la integridad de la humanidad de Cristo al atribuir al Logos el lugar de la mente o principio racional humano.\n\nDebate: Si Cristo asumió una humanidad completa, incluida una mente humana.\n\nResultado: Rechazado por la tradición conciliar, especialmente en el contexto del desarrollo doctrinal del siglo IV."
+  },
+  {
+   "id": "ut15",
+   "nombre": "Pneumatómacos",
+   "tipo": "idea",
+   "alias": [
+    "Pneumatomaquianos",
+    "macedonianos"
+   ],
+   "texto": "Siglo IV\n\nCorrientes que negaban o reducían la plena divinidad del Espíritu Santo.\n\nRespuesta: El desarrollo doctrinal asociado al Concilio de Constantinopla de 381 afirmó más claramente la divinidad del Espíritu Santo."
+  },
+  {
+   "id": "ut16",
+   "nombre": "Miafisismo",
+   "tipo": "idea",
+   "alias": [
+    "miafisita",
+    "miafisitas"
+   ],
+   "texto": "Siglo V; Concilio de Calcedonia, 451\n\nCalcedonia definió a Cristo como una persona en dos naturalezas, divina y humana, sin confusión, sin cambio, sin división y sin separación.\n\nPosición miafisita: Las iglesias ortodoxas orientales suelen expresar la unidad de Cristo como 'una naturaleza encarnada del Verbo', entendida como plenamente divina y plenamente humana.\n\nResultado: Las iglesias que no aceptaron la fórmula calcedoniana desarrollaron tradiciones separadas.\n\nMatiz: Miafisismo no equivale automáticamente a monofisismo eutiquiano extremo ni significa que la humanidad de Cristo sea absorbida por la divinidad."
+  },
+  {
+   "id": "ut17",
+   "nombre": "Monotelismo",
+   "tipo": "idea",
+   "alias": [
+    "monotelismo"
+   ],
+   "texto": "Siglo VII; debate culminante en 680-681\n\nIntento de expresar la unidad de Cristo afirmando una sola voluntad en él.\n\nResultado: El Concilio de Constantinopla III (680-681) afirmó dos voluntades naturales en Cristo, divina y humana, en consonancia con sus dos naturalezas."
+  },
+  {
+   "id": "ut18",
+   "nombre": "Luteranismo",
+   "tipo": "idea",
+   "alias": [
+    "luteranismo"
+   ],
+   "texto": "Origen: Reforma asociada a Martín Lutero en territorios germanos.\n\nRasgos: Énfasis en la justificación por la fe, autoridad de las Escrituras y crítica a determinadas prácticas y doctrinas de la Iglesia medieval.\n\nEstatus: Reconocido legalmente junto al catolicismo en la Paz de Augsburgo de 1555 dentro del Sacro Imperio."
+  },
+  {
+   "id": "ut19",
+   "nombre": "Tradición reformada",
+   "tipo": "idea",
+   "alias": [
+    "calvinista",
+    "calvinismo"
+   ],
+   "texto": "Origen: Desarrollo en Suiza y otros territorios europeos, asociado especialmente a Zwinglio y Calvino.\n\nRasgos: Reforma de doctrina, culto y organización eclesial; énfasis en la soberanía de Dios y una teología reformada.\n\nEstatus: No fue reconocida por la Paz de Augsburgo de 1555; obtuvo reconocimiento en acuerdos posteriores, como la Paz de Westfalia de 1648."
+  },
+  {
+   "id": "ut20",
+   "nombre": "Anabaptismo",
+   "tipo": "idea",
+   "alias": [
+    "anabaptistas"
+   ],
+   "texto": "Origen: Movimientos radicales de la Reforma del siglo XVI.\n\nRasgos: Énfasis en el bautismo de creyentes, discipulado y, en varios grupos, separación entre Iglesia y autoridad estatal; hubo gran diversidad interna.\n\nEstatus: Perseguido por autoridades católicas y protestantes en diversos territorios."
+  },
+  {
+   "id": "ut21",
+   "nombre": "Anglicanismo",
+   "tipo": "idea",
+   "alias": [],
+   "texto": "Origen: Ruptura jurisdiccional de Inglaterra con Roma bajo Enrique VIII.\n\nRasgos: Tradición que combinó elementos históricos católicos y reformas protestantes; su doctrina e identidad litúrgica se desarrollaron durante el siglo XVI y después.\n\nEstatus: No debe describirse como una denominación doctrinal completamente definida desde 1534."
+  },
+  {
+   "id": "ut22",
+   "nombre": "Primacía de Roma",
+   "tipo": "idea",
+   "alias": [
+    "primacía romana"
+   ],
+   "texto": "Posición romana: La Iglesia católica entiende que el obispo de Roma hereda una función singular vinculada al apóstol Pedro y que el papa posee primacía de jurisdicción sobre la Iglesia universal.\n\nPosición oriental: Las iglesias ortodoxas reconocen una primacía de honor de Roma en la Iglesia antigua, pero no aceptan que esa primacía implique jurisdicción universal sobre todos los obispos.\n\nDesarrollo: La interpretación jurisdiccional de la primacía romana se desarrolló a lo largo de siglos. El Concilio Vaticano I (1870) definió la primacía de jurisdicción universal y la infalibilidad papal bajo condiciones específicas."
+  },
+  {
+   "id": "ut23",
+   "nombre": "Pentarquía",
+   "tipo": "idea",
+   "alias": [],
+   "texto": "Modelo histórico de cinco grandes sedes patriarcales: Roma, Constantinopla, Alejandría, Antioquía y Jerusalén.\n\nMatiz: Fue un modelo de organización y precedencia eclesial, no una estructura aceptada de idéntica manera por todas las tradiciones ni una prueba automática de igualdad jurisdiccional."
+  },
+  {
+   "id": "ut24",
+   "nombre": "Gran Cisma entre Oriente y Occidente",
+   "tipo": "idea",
+   "alias": [
+    "Gran Cisma"
+   ],
+   "texto": "Separación gradual entre las iglesias vinculadas a Roma y Constantinopla, marcada por diferencias sobre autoridad papal, Filioque, prácticas litúrgicas, lenguaje, cultura política y rivalidades institucionales.\n\nHito: En 1054 se produjeron excomuniones entre representantes de Roma y Constantinopla.\n\nAgravante: El saqueo de Constantinopla por cruzados occidentales en 1204 profundizó enormemente la desconfianza.\n\nMatiz: No toda la cristiandad oriental se separó de golpe en 1054; el proceso fue largo y desigual."
+  },
+  {
+   "id": "ut25",
+   "nombre": "Autocomprensión católica",
+   "tipo": "idea",
+   "alias": [],
+   "texto": "La Iglesia católica afirma continuidad con la Iglesia fundada por Cristo y los apóstoles, sucesión apostólica y una función singular de Pedro y sus sucesores.\n\nMatiz: La Iglesia católica también reconoce que las iglesias ortodoxas conservan sucesión apostólica y sacramentos válidos, aunque no estén en plena comunión con Roma."
+  },
+  {
+   "id": "ut26",
+   "nombre": "Sucesión apostólica y estructura",
+   "tipo": "idea",
+   "alias": [
+    "sucesión apostólica"
+   ],
+   "texto": "La organización episcopal se desarrolló en los primeros siglos. Para estudiar la continuidad histórica conviene distinguir los términos y funciones de apóstol, obispo, presbítero y diácono en los distintos periodos.\n\nPregunta abierta: Comparar con cuidado el liderazgo descrito en el Nuevo Testamento con las estructuras episcopales posteriores, sin asumir que las palabras y funciones fueron idénticas en todos los siglos."
+  },
+  {
+   "id": "ut27",
+   "nombre": "Criterios de lectura",
+   "tipo": "nota",
+   "alias": [],
+   "texto": "• Distinguir entre una controversia teológica, una ruptura institucional y la formación gradual de una tradición eclesial.\n\n• No tratar las fechas convencionales como si todas representaran una separación instantánea.\n\n• Distinguir las iglesias ortodoxas bizantinas de las iglesias ortodoxas orientales no calcedonianas y de la Iglesia Asiria del Oriente.\n\n• Analizar conjuntamente convicciones religiosas, circunstancias políticas, rivalidades institucionales y factores culturales.\n\n• No reducir las motivaciones religiosas a intereses políticos, aunque los poderes políticos influyeran decisivamente en los conflictos.\n\n• Distinguir lo que una comunidad afirma de sí misma de las etiquetas que sus adversarios o historiadores le han aplicado."
+  },
+  {
+   "id": "ut28",
+   "nombre": "Distinciones que no perder",
+   "tipo": "nota",
+   "alias": [],
+   "texto": "• Ortodoxia bizantina y ortodoxia oriental no calcedoniana: La primera está vinculada a la tradición de Constantinopla y acepta Calcedonia; la segunda agrupa iglesias que no aceptaron la definición calcedoniana.\n\n• Miafisismo y monofisismo eutiquiano: El miafisismo afirma la unidad de la naturaleza encarnada de Cristo sin negar su plena humanidad y divinidad; el monofisismo extremo puede implicar absorción de la humanidad.\n\n• Iglesia Asiria del Oriente y una caricatura de nestorianismo: Su historia y vocabulario teológico requieren tratamiento propio; la etiqueta 'nestoriana' es insuficiente.\n\n• El hito de 1054 y una ruptura instantánea: La separación entre Roma y Constantinopla fue gradual y desigual.\n\n• Ruptura jurisdiccional anglicana y doctrina protestante plenamente desarrollada: La separación bajo Enrique VIII no fijó de una vez toda la identidad doctrinal anglicana.\n\n• Paz de Augsburgo y libertad religiosa moderna: El acuerdo reconoció catolicismo y luteranismo como confesiones territoriales, no la libertad religiosa individual ni el calvinismo.\n\n• Fin del Imperio romano de Occidente y fin del Imperio romano: El año 476 es una fecha convencional para Occidente; el Imperio romano oriental continuó hasta 1453."
+  },
+  {
+   "id": "ut29",
+   "nombre": "Cautelas historiográficas",
+   "tipo": "nota",
+   "alias": [],
+   "texto": "• El Credo de Nicea fue producido por el Concilio de Nicea en 325; no fue escrito por Atanasio.\n\n• El Credo niceno-constantinopolitano asociado a la forma habitual del Credo se vincula al desarrollo conciliar del siglo IV, especialmente Constantinopla I en 381.\n\n• El cristianismo niceno fue proclamado norma imperial por el Edicto de Tesalónica de 380; la cristianización efectiva del Imperio fue un proceso prolongado.\n\n• No afirmar que Nestorio enseñó literalmente dos personas o dos Cristos sin matizar el debate y las acusaciones de sus adversarios.\n\n• No llamar monofisitas a las iglesias miafisitas sin explicar la diferencia.\n\n• El Filioque apareció en el Occidente latino antes de su incorporación al uso litúrgico romano en 1014.\n\n• El cisma de 1054 no separó instantáneamente a todas las iglesias orientales de Roma.\n\n• La Inquisición medieval se consolidó progresivamente; evitar atribuir toda su institucionalización a un solo año.\n\n• Las cruzadas fueron campañas diversas, con distintos objetivos y teatros; no todas se dirigieron a Tierra Santa.\n\n• La imprenta de Gutenberg se desarrolló hacia 1450; no debe tratarse como un invento fechado con exactitud en un solo día o año.\n\n• La caída de Constantinopla en 1453 terminó el Imperio bizantino como Estado, pero no la vida cristiana de la ciudad.\n\n• La Paz de Augsburgo de 1555 no reconoció el calvinismo ni otorgó libertad religiosa individual.\n\n• La palabra 'ideología' no siempre es la categoría adecuada: distinguir doctrinas teológicas, movimientos de reforma, filosofías, corrientes sociales e instituciones.\n\n• Los mapas históricos ilustrativos pueden simplificar fronteras; para estudiar cambios territoriales se necesitan atlas históricos fechados y fuentes cartográficas confiables."
+  },
+  {
+   "id": "ut30",
+   "nombre": "Preguntas para profundizar",
+   "tipo": "nota",
+   "alias": [],
+   "texto": "• ¿Cómo se relacionan los ministerios de apóstol, obispo, presbítero y diácono en el Nuevo Testamento con el episcopado monárquico de los siglos II y III?\n\n• ¿Qué evidencia histórica existe sobre la primacía de Pedro y el desarrollo de la autoridad del obispo de Roma?\n\n• ¿Cómo se desarrollaron el canon del Nuevo Testamento y los criterios usados por las primeras comunidades?\n\n• ¿Qué diferencias doctrinales concretas existen entre catolicismo, ortodoxia bizantina, ortodoxia oriental e Iglesia Asiria del Oriente?\n\n• ¿Qué enseñaron exactamente Lutero, Zwinglio, Calvino y los anabaptistas sobre salvación, sacramentos, Iglesia y autoridad bíblica?\n\n• ¿Cómo surgieron posteriormente bautistas, metodistas, movimientos de santidad y pentecostalismo?\n\n• ¿Qué continuidad y qué cambios pueden identificarse entre la Iglesia del siglo I y las instituciones cristianas posteriores?"
+  },
+  {
+   "id": "ut31",
+   "nombre": "Religión y política",
+   "tipo": "nota",
+   "alias": [],
+   "texto": "• Control de nombramientos episcopales y de cargos eclesiásticos.\n\n• Rivalidad entre sedes patriarcales y centros urbanos.\n\n• Alianzas entre obispos, emperadores, reyes y príncipes.\n\n• Control de tierras, rentas, impuestos y propiedades eclesiásticas.\n\n• Identidad lingüística y cultural entre comunidades griegas, latinas, siríacas, coptas y otras.\n\n• Guerras, migraciones, conquistas y cambios de fronteras.\n\n• Imprenta y expansión de la circulación de textos.\n\n• Interés de gobernantes en controlar la religión oficial de sus territorios.\n\nLa política condicionó, aceleró y a veces instrumentalizó las controversias cristianas. Sin embargo, eso no demuestra que las convicciones doctrinales fueran simples pretextos: los participantes podían actuar por convicción religiosa sincera y, al mismo tiempo, estar insertos en conflictos de poder."
+  },
+  {
+   "id": "ut32",
+   "nombre": "Fuentes mencionadas",
+   "tipo": "nota",
+   "alias": [],
+   "texto": "• Credos y concilios cristianos. (turn163922search0)\n\n• Oxford: Nicea y concilios de Éfeso y Calcedonia. (turn163922search1)\n\n• SAET: cristología conciliar. (turn163922search2)\n\n• Oxford: Calcedonia. (turn163922search3)\n\n• Nicea y arrianismo. (turn163922search4)\n\n• Cambridge: política medieval. (turn163922search7)\n\n• Cambridge: historia mundial. (turn163922search8)\n\n• Cambridge: cristianismo y Estado en la Antigüedad tardía. (turn163922search9)\n\n• Mapa de Alemania hacia 1555. (turn124431search0)\n\n• Mapa de confesiones reconocidas en 1555. (turn124431search1)\n\n• Cronología y mapa de reinos medievales. (turn124431search2)\n\n• Atlas histórico de Europa. (turn124431search8)\n\n• Mapa histórico del Sacro Imperio. (turn124431search35)\n\n• Cambridge: protestantismo en el Sacro Imperio. (turn124431search5)\n\n• Estudio sobre los factores políticos del acuerdo de Augsburgo. (turn124431search3)\n\n• Paz de Augsburgo. (turn124431search9)\n\n• Cambios territoriales del Sacro Imperio. (turn124431search10)\n\nLos identificadores anteriores corresponden a resultados consultados en la conversación original; este archivo conserva sus referencias descriptivas, pero no incluye una bibliografía completa con títulos, autores, fechas de publicación y URL. Para una investigación académica formal conviene recuperar y verificar cada referencia."
+  },
+  {
+   "id": "ut33",
+   "nombre": "Sobre esta investigación",
+   "tipo": "nota",
+   "alias": [],
+   "texto": "Respaldo de estudio: historia del cristianismo desde sus orígenes hasta la Reforma\n\nConservar de forma organizada lo estudiado en la conversación: etapas históricas, controversias doctrinales, divisiones eclesiales, contexto político y cronología aproximada.\n\nEl recorrido se concentró en los orígenes del cristianismo, la Iglesia antigua, las tradiciones orientales, el cisma entre Roma y Constantinopla y la Reforma del siglo XVI. No desarrolla todavía la historia posterior de bautistas, metodistas, movimientos de santidad o pentecostalismo."
+  }
+ ]
+};}
+
+/* ---------- datos ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+const anioTxt = a => a < 0 ? -a + " a.C." : String(a);
+const fechaTxt = e => anioTxt(e.anio) + (e.fin != null ? " – " + anioTxt(e.fin) : "");
+
+function etiquetas(t){ return [...new Set(t.split(/[\s,#]+/).map(x=>x.toLowerCase()).filter(Boolean))]; }
+function limpiar(d){
+  if(!d || !Array.isArray(d.lineas) || !Array.isArray(d.eventos) || !Array.isArray(d.terminos)) throw new Error("formato");
+  const str = v => typeof v === "string" ? v : "";
+  const lineas = d.lineas.map(l => ({id:str(l.id)||uid(), nombre:str(l.nombre)||"Sin nombre", color:/^#[0-9a-f]{6}$/i.test(l.color)?l.color:"#666666"}));
+  if(!lineas.some(l=>l.id==="iglesia")) lineas.push({id:"iglesia",nombre:"Iglesia",color:"#7a5a1e"});
+  const estudios = (Array.isArray(d.estudios)?d.estudios:[]).map(x=>({id:str(x.id)||uid(), nombre:str(x.nombre)||"Sin nombre", notas:str(x.notas), eventos:Array.isArray(x.eventos)?x.eventos.map(str):[]}));
+  return {version:1, estudios, cisma:Number.isFinite(d.cisma)?d.cisma:1054, lineas,
+    eventos:d.eventos.filter(e=>Number.isFinite(e.anio)).map(e=>({id:str(e.id)||uid(), anio:e.anio,
+      fin:Number.isFinite(e.fin)&&e.fin>e.anio?e.fin:null, linea:lineas.some(l=>l.id===e.linea)?e.linea:lineas[0].id,
+      lado:Object.hasOwn(LADOS,e.lado)?e.lado:"ambos", destacado:e.destacado===true, titulo:str(e.titulo), texto:str(e.texto)})),
+    terminos:d.terminos.filter(t=>str(t.nombre).trim()).map(t=>({id:str(t.id)||uid(), nombre:t.nombre.trim(),
+      tipo:Object.hasOwn(TIPOS,t.tipo)?t.tipo:"otro", fav:t.fav===true, tags:etiquetas(Array.isArray(t.tags)?t.tags.map(str).join(" "):""), alias:Array.isArray(t.alias)?t.alias.map(str).filter(a=>a.trim()):[], texto:str(t.texto)}))};
+}
+
+const huella = t => { let v = 5381; for(let i=0;i<t.length;i++) v = (Math.imul(v,33) + t.charCodeAt(i)) >>> 0; return v; }; /* detecta los ejemplos sin cambios */
+let D, ppa = 3, ocultas = new Set(), abierto = null, puedeGuardar = true;
+try{ const g = localStorage.getItem(CLAVE); D = g && huella(g) !== 616862984 ? limpiar(JSON.parse(g)) : limpiar(ejemplo()); }
+catch(_){ D = limpiar(ejemplo()); puedeGuardar = false; }
+
+function guardar(){
+  try{ localStorage.setItem(CLAVE, JSON.stringify(D)); puedeGuardar = true; }catch(_){ puedeGuardar = false; }
+  $("#estado").textContent = puedeGuardar ? "Guardado en este navegador · descarga tu respaldo JSON" : "⚠ No se pudo guardar aquí: descarga el respaldo JSON";
+}
+
+/* ---------- nombres subrayados ---------- */
+const buscarTermino = n => { n = n.trim().toLowerCase(); return D.terminos.find(t => [t.nombre,...t.alias].some(x => x.toLowerCase() === n)); };
+function enlazar(texto, excluir){
+  const nombres = D.terminos.filter(t=>t.id!==excluir).flatMap(t=>[t.nombre,...t.alias])
+    .sort((a,b)=>b.length-a.length).map(n=>n.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"));
+  const re = new RegExp("\\[\\[([^\\]]+)\\]\\]" + (nombres.length ? "|(?<![\\p{L}\\p{N}])(" + nombres.join("|") + ")(?![\\p{L}\\p{N}])" : ""), "giu");
+  let out = "", i = 0;
+  for(const m of texto.matchAll(re)){
+    const n = m[1] || m[2], t = buscarTermino(n);
+    out += esc(texto.slice(i, m.index)) + `<button class="term${t?"":" falta"}" data-term="${esc(n)}">${esc(n)}</button>`;
+    i = m.index + m[0].length;
+  }
+  return out + esc(texto.slice(i));
+}
+
+/* ---------- dibujo ---------- */
+const FILA = 36, ANCHO = 166;
+let grupos = [];
+let marcaAnio = 30, inicio = 0, fin = 2100;
+const xDe = a => (a-inicio)*ppa + 40;
+function moverPuntero(a){
+  marcaAnio = Math.round(Math.min(fin, Math.max(inicio, a)));
+  const p = $("#puntero"); p.style.left = xDe(marcaAnio)+"px"; p.firstChild.textContent = anioTxt(marcaAnio);
+}
+function dibujar(){
+  const sc = $("#scroll"), q = $("#buscar").value.trim().toLowerCase();
+  const anios = D.eventos.flatMap(e=>[e.anio, e.fin ?? e.anio]).concat(D.cisma);
+  const min = Math.floor((Math.min(0,...anios)-40)/100)*100, max = Math.max(2030,...anios)+20;
+  inicio = min; fin = max;
+  const x = xDe, W = x(max) + ANCHO;
+  const lz = $("#lienzo"); lz.style.width = W+"px";
+  let html = `<div class="ejeh eje">`, guias = "", nom = `<div class="ejeh"></div>`;
+  const paso = ppa < .9 ? 200 : ppa < 3 ? 100 : ppa < 7 ? 50 : ppa < 16 ? 10 : 5;
+  for(let a = Math.ceil(min/paso)*paso; a <= max; a += paso){
+    html += `<span style="left:${x(a)}px">${anioTxt(a)}</span>`;
+    guias += `<div class="guia" style="left:${x(a)}px"></div>`;
+  }
+  html += `</div>` + guias;
+
+  /* cada franja es delgada y solo crece si hay títulos destacados (máximo 3 pisos) */
+  const visibles = D.lineas.filter(l=>!ocultas.has(l.id));
+  const pisos = (evs, tope=Infinity) => {
+    const ocupado = []; let ultimo = -99;
+    for(const e of evs){
+      if(x(e.anio) - x(ultimo) >= 16) ultimo = e.anio;
+      if(!(enFoco ? D.estudios.find(v=>v.id===enFoco)?.eventos.includes(e.id) : e.destacado)) continue;
+      const px = x(ultimo), ini = px - (px + ANCHO > tope ? ANCHO-12 : 6);
+      let f = 0; while(ocupado[f] !== undefined && ocupado[f] > ini) f++;
+      if(f < 3) ocupado[f] = ini + ANCHO;
+    }
+    return ocupado.length;
+  };
+  grupos = [];
+  const estudio = D.estudios.find(v=>v.id===enFoco), enEstudio = new Set(estudio ? estudio.eventos : []);
+  const resaltado = e => estudio ? enEstudio.has(e.id) : e.destacado;
+  $("#foco").style.display = estudio ? "inline-block" : "none";
+  if(estudio) $("#foco").textContent = "Estudio: " + estudio.nombre + "  ✕";
+
+  /* dibuja los sucesos de un tramo de línea: círculos, grupos y títulos destacados */
+  const tramo = (evs, y, techo, color, conTitulos=true, tope=Infinity) => {
+    const juntos = [];
+    for(const e of evs){
+      const g = juntos[juntos.length-1];
+      if(g && x(e.anio) - x(g[0].anio) < 16) g.push(e); else juntos.push([e]);
+    }
+    const coincide = e => (!estudio || enEstudio.has(e.id)) && (!q || (e.titulo+" "+e.texto).toLowerCase().includes(q));
+    const ocupado = [], maxFilas = Math.floor((y - techo - 8)/FILA);
+    let out = "";
+    for(const g of juntos){
+      const px = x(g[0].anio), apagado = g.some(coincide) ? "" : " atenuado";
+      let c = `<div class="ev${apagado}" style="left:${px}px;top:${y}px">`;
+      for(const e of g) if(e.fin != null) c += `<div class="rango" style="left:${(e.anio-g[0].anio)*ppa}px;width:${(e.fin-e.anio)*ppa}px;background:${color}"></div>`;
+      if(conTitulos) for(const e of g.filter(resaltado)){
+        const izq = px + ANCHO > tope, ini = px - (izq ? ANCHO-12 : 6);
+        let f = 0; while(ocupado[f] !== undefined && ocupado[f] > ini) f++;
+        if(f >= maxFilas) continue; /* sin sitio: queda solo el círculo */
+        ocupado[f] = ini + ANCHO;
+        const top = -(f+1)*FILA - 4;
+        c += `<div class="tallo" style="top:${top+20}px;height:${-top-20}px;background:${color}"></div>
+          <button class="rot" data-ev="${esc(e.id)}" style="${izq?"left:-154px;":""}top:${top}px;border-left-color:${color}"><b>${esc(fechaTxt(e))}</b>${esc(e.titulo)}</button>`;
+      }
+      const marcado = g.some(resaltado) ? " marcado" : "";
+      if(g.length === 1) c += `<button class="punto${marcado}" data-ev="${esc(g[0].id)}" data-globo="${esc(fechaTxt(g[0])+" · "+g[0].titulo)}" style="border-color:${color}" aria-label="${esc(g[0].titulo)}"></button>`;
+      else{
+        const k = grupos.push(g.map(e=>e.id)) - 1;
+        c += `<button class="punto grupo${marcado}" data-grupo="${k}" data-globo="${esc(g.map(e=>fechaTxt(e)+" · "+e.titulo).join("\n"))}" style="border-color:${color}" aria-label="${g.length} sucesos">${g.length}</button>`;
+      }
+      out += c + `</div>`;
+    }
+    return out;
+  };
+
+  for(const l of visibles){
+    const evs = D.eventos.filter(e=>e.linea===l.id).sort((a,b)=>a.anio-b.anio);
+    let alto, cuerpo;
+    if(l.id !== "iglesia"){
+      alto = 44 + pisos(evs)*FILA - (pisos(evs) ? 16 : 0);
+      const y = alto - 14;
+      cuerpo = `<div class="linea" style="left:0;width:${W}px;top:${y-1}px;background:${l.color}"></div>` + tramo(evs, y, 0, l.color);
+    }else{
+      const c = D.cisma, xc = x(c), xr = xc + 36;
+      const antes = evs.filter(e=>e.anio<=c), despues = evs.filter(e=>e.anio>c);
+      const pW = Math.max(pisos(antes, xc+40), pisos(despues.filter(e=>e.lado!=="oriente"))), pE = pisos(despues.filter(e=>e.lado==="oriente"));
+      const yW = pW ? pW*FILA + 22 : 18, yE = yW + Math.max(38, pE*FILA + 18), yC = (yW+yE)/2;
+      alto = yE + 26;
+      cuerpo = `<svg width="${W}" height="${alto}" style="position:absolute;left:0;top:0" fill="none" stroke="${l.color}" stroke-width="2">
+        <path d="M0 ${yC}H${xc}C${xc+18} ${yC} ${xc+18} ${yW} ${xr} ${yW}H${W}M${xc} ${yC}C${xc+18} ${yC} ${xc+18} ${yE} ${xr} ${yE}H${W}"/></svg>
+        <div class="rama" style="left:${xr}px;top:${yW+5}px">OCCIDENTE</div><div class="rama" style="left:${xr}px;top:${yE+5}px">ORIENTE</div>`
+        + tramo(antes, yC, 0, l.color, true, xc+40)
+        + tramo(despues.filter(e=>e.lado!=="oriente"), yW, 0, l.color)
+        + tramo(despues.filter(e=>e.lado!=="occidente"), yE, yW, l.color);
+    }
+    html += `<div class="carril" style="height:${alto}px">${cuerpo}</div>`;
+    nom += `<div class="nom" style="height:${alto}px;box-shadow:inset 4px 0 ${l.color}">${esc(l.nombre)}</div>`;
+  }
+  const pos = sc.scrollLeft;
+  lz.innerHTML = html + `<div id="puntero" title="Arrástralo para señalar un año"><span></span></div>`; $("#nombres").innerHTML = nom; sc.scrollLeft = pos;
+  moverPuntero(marcaAnio);
+  $("#filtros").innerHTML = D.lineas.map(l=>`<label class="chip" style="margin:0;font-weight:400"><input type="checkbox" data-linea="${esc(l.id)}" style="width:auto;display:inline;margin:0" ${ocultas.has(l.id)?"":"checked"}><span class="sw" style="background:${l.color}"></span>${esc(l.nombre)}</label>`).join("");
+}
+
+/* ---------- panel lateral ---------- */
+let historial = [];
+function cerrar(){ abierto = null; historial = []; $("#panel").classList.remove("on"); }
+function ubicar(r){
+  const p = $("#panel"), W = document.documentElement.clientWidth, w = p.offsetWidth, h = p.offsetHeight;
+  if(!r) r = {left:W/2, width:0, top:innerHeight/4, bottom:innerHeight/4};
+  const izq = Math.max(12, Math.min(W - w - 12, r.left + r.width/2 - w/2));
+  let top = r.bottom + 10;
+  if(top + h > innerHeight - 8) top = r.top - h - 10 >= 8 ? r.top - h - 10 : Math.max(8, innerHeight - h - 8);
+  p.style.left = izq + scrollX + "px"; p.style.top = top + scrollY + "px";
+}
+/* modo: "dentro" = se tocó algo de la tarjeta; "atras" = volver */
+function mostrar(tipo, ref, rect, modo){
+  const p = $("#panel"), visible = p.classList.contains("on");
+  if(modo === "dentro" && abierto) historial.push(abierto); else if(modo !== "atras") historial = [];
+  abierto = {tipo, ref}; ultimo = $("#scroll").scrollLeft;
+  let h = `<div class="cab">${historial.length ? '<button class="mini" data-acc="atras">← volver</button>' : "<span></span>"}<button class="mini" data-acc="cerrar" aria-label="Cerrar">✕</button></div>`;
+  if(tipo === "grupo"){
+    const evs = ref.map(id=>D.eventos.find(v=>v.id===id)).filter(Boolean);
+    h += `<h2>${evs.length} sucesos juntos</h2><div class="lista">${evs.map(e=>`<button data-ev="${esc(e.id)}">${e.destacado?"★ ":""}${esc(fechaTxt(e))} · ${esc(e.titulo)}</button>`).join("")}</div>
+      <div class="fila"><button data-acc="acercar">Acercar aquí</button></div>`;
+  }else if(tipo === "aEstudio"){
+    h += `<h2>Añadir a un estudio</h2>${D.estudios.map(x=>`<label style="display:flex;gap:8px;font-weight:400;font-size:14px"><input type="checkbox" data-en="${esc(x.id)}" ${x.eventos.includes(ref)?"checked":""} style="width:auto;margin:0">${esc(x.nombre)}</label>`).join("")}
+      <form class="fila" data-nuevo style="flex-wrap:nowrap;margin-top:8px"><input name="n" placeholder="Nuevo estudio" required style="flex:1;min-width:0"><button class="pri">Crear</button></form>`;
+  }else if(tipo === "ev"){
+    const e = D.eventos.find(v=>v.id===ref); if(!e) return cerrar();
+    const l = D.lineas.find(v=>v.id===e.linea);
+    h += `<h2>${esc(e.titulo)}</h2><div class="meta">${esc(fechaTxt(e))} · ${esc(l.nombre)} · ${LADOS[e.lado]}</div>
+      <div class="texto">${enlazar(e.texto)}</div>
+      <div class="fila"><button data-acc="destacar">${e.destacado?"★ Quitar título del mapa":"☆ Destacar en el mapa"}</button><button data-acc="aEstudio">+ Estudio</button><button data-acc="editEv">Editar</button><button class="del" data-acc="delEv">Eliminar</button></div>`;
+  }else{
+    const t = buscarTermino(ref); if(!t) return formTermino(null, ref);
+    const usos = D.eventos.filter(e => [t.nombre,...t.alias].some(n => (e.titulo+" "+e.texto).toLowerCase().includes(n.toLowerCase())));
+    h += `<h2>${esc(t.nombre)} <button class="icono corazon${t.fav?" on":""}" data-acc="fav" title="Me interesa">${t.fav?"♥":"♡"}</button></h2><div class="meta">${TIPOS[t.tipo]} ${t.tags.map(x=>"#"+esc(x)).join(" ")}</div><div class="texto">${enlazar(t.texto, t.id)}</div>
+      <div class="fila"><button data-acc="editT">Editar</button><button class="del" data-acc="delT">Eliminar</button></div>`;
+    if(usos.length) h += `<p class="ayuda">Aparece en:</p><div class="lista">${usos.map(e=>`<button data-ev="${esc(e.id)}">${esc(fechaTxt(e))} · ${esc(e.titulo)}</button>`).join("")}</div>`;
+  }
+  p.innerHTML = h; p.classList.add("on"); p.scrollTop = 0;
+  if(modo && visible){
+    p.style.top = Math.max(8, Math.min(parseFloat(p.style.top), scrollY + innerHeight - p.offsetHeight - 8)) + "px";
+  } else {
+    const punto = tipo === "ev" && document.querySelector(`.punto[data-ev="${CSS.escape(ref)}"]`);
+    ubicar(rect || (punto && punto.getBoundingClientRect()));
+  }
+}
+
+/* ---------- ventanas y formularios ---------- */
+const dlg = $("#dlg");
+function ventana(titulo, cuerpo, botones){
+  dlg.className = ""; dlg.onclick = null; dlg.oninput = null;
+  dlg.innerHTML = `<form><h3>${titulo}</h3>${cuerpo}<div class="fila" style="margin-top:14px;justify-content:flex-end"></div></form>`;
+  const barra = dlg.querySelector("form > .fila:last-child"), f = dlg.querySelector("form");
+  for(const [txt, fn, clase] of botones){
+    const b = document.createElement("button"); b.textContent = txt; b.className = clase || "";
+    b.type = clase === "pri" ? "submit" : "button";
+    if(clase === "pri") f.onsubmit = ev => { ev.preventDefault(); if(fn(f) !== false) dlg.close(); };
+    else b.onclick = () => { dlg.close(); fn && fn(); };
+    barra.appendChild(b);
+  }
+  if(!dlg.open) dlg.showModal();
+}
+const opciones = (obj, sel) => Object.entries(obj).map(([v,t])=>`<option value="${esc(v)}" ${v===sel?"selected":""}>${esc(t)}</option>`).join("");
+const confirmar = (msg, fn) => ventana("¿Seguro?", `<p>${esc(msg)}</p>`, [["Cancelar"],["Sí, eliminar", fn, "del"]]);
+function cambio(){ guardar(); dibujar(); }
+
+function formEvento(ev){
+  const e = ev || {anio:"",fin:null,linea:"imperios",lado:"ambos",titulo:"",texto:""};
+  ventana(ev ? "Editar suceso" : "Nuevo suceso", `
+    <label>Título<input name="titulo" required value="${esc(e.titulo)}"></label>
+    <div class="dos"><label>Año (a.C. en negativo)<input name="anio" type="number" required value="${e.anio}"></label>
+    <label>Hasta (opcional)<input name="fin" type="number" value="${e.fin ?? ""}"></label></div>
+    <div class="dos"><label>Línea<select name="linea">${opciones(Object.fromEntries(D.lineas.map(l=>[l.id,l.nombre])), e.linea)}</select></label>
+    <label>Lado<select name="lado">${opciones(LADOS, e.lado)}</select></label></div>
+    <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="destacado" ${e.destacado?"checked":""} style="width:auto;display:inline;margin:0">Destacar: mostrar su título en el mapa</label>
+    <label>Detalles<textarea name="texto" rows="6">${esc(e.texto)}</textarea></label>
+    <p class="ayuda">Los nombres del glosario se subrayan solos. Para marcar uno nuevo escríbelo así: [[Atanasio]]</p>`,
+    [["Cancelar"],["Guardar", f => {
+      const v = f.elements, anio = parseInt(v.anio.value,10), fin = parseInt(v.fin.value,10);
+      const n = {id: ev ? ev.id : uid(), anio, fin: fin > anio ? fin : null, linea:v.linea.value, lado:v.lado.value, destacado:v.destacado.checked, titulo:v.titulo.value.trim(), texto:v.texto.value};
+      if(ev) Object.assign(ev, n); else D.eventos.push(n);
+      ocultas.delete(n.linea); cambio(); mostrar("ev", n.id);
+    }, "pri"]]);
+}
+
+function formTermino(term, nombre=""){
+  const t = term || {nombre,tipo:"persona",alias:[],texto:""};
+  ventana(term ? "Editar ficha" : "Nueva persona o idea", `
+    <label>Nombre<input name="nombre" required value="${esc(t.nombre)}"></label>
+    <label>Tipo<select name="tipo">${opciones(TIPOS, t.tipo)}</select></label>
+    <label>Otras formas de escribirlo (separadas por comas)<input name="alias" value="${esc(t.alias.join(", "))}"></label>
+    <label>Etiquetas para filtrar<input name="tags" placeholder="#herejía #concilio" value="${esc((t.tags||[]).map(x=>"#"+x).join(" "))}"></label>
+    <label>¿Quién es o qué significa?<textarea name="texto" rows="7" required>${esc(t.texto)}</textarea></label>`,
+    [["Cancelar"],["Guardar", f => {
+      const v = f.elements, n = {id: term ? term.id : uid(), nombre:v.nombre.value.trim(), tipo:v.tipo.value,
+        fav: term ? term.fav : false, tags: etiquetas(v.tags.value), alias:v.alias.value.split(",").map(a=>a.trim()).filter(Boolean), texto:v.texto.value};
+      if(!n.nombre) return false;
+      const otro = buscarTermino(n.nombre);
+      if(otro && otro.id !== n.id){ v.nombre.setCustomValidity("Ya existe una ficha con ese nombre"); v.nombre.reportValidity(); v.nombre.oninput = () => v.nombre.setCustomValidity(""); return false; }
+      if(term) Object.assign(term, n); else D.terminos.push(n);
+      cambio(); mostrar("term", n.nombre);
+    }, "pri"]]);
+}
+
+function hoja(html){
+  dlg.className = "hoja"; dlg.innerHTML = html; dlg.oninput = null;
+  if(!dlg.open) dlg.showModal();
+}
+const cabecera = (titulo, atras) => `<div class="htit">${atras?'<button class="icono" data-h="atras" title="Volver">←</button>':""}<h3>${titulo}</h3><button class="icono" data-h="cerrar" title="Cerrar">✕</button></div>`;
+
+let filtro = {q:"", tag:"", fav:false}, desplegado = null;
+function glosario(){
+  const tags = [...new Set(D.terminos.flatMap(t=>t.tags))].sort((a,b)=>a.localeCompare(b,"es"));
+  if(!tags.includes(filtro.tag)) filtro.tag = "";
+  hoja(`<div class="htop">${cabecera("Glosario")}<input id="fg" type="search" placeholder="Buscar nombre o #etiqueta" value="${esc(filtro.q)}">
+    <div class="chips"><button class="tag${filtro.fav?" on":""}" data-h="soloFav">♥ Favoritos</button>${tags.map(x=>`<button class="tag${filtro.tag===x?" on":""}" data-tag="${esc(x)}">#${esc(x)}</button>`).join("")}</div></div>
+    <div class="hcuerpo"></div>`);
+  const pintar = () => {
+    const q = filtro.q.toLowerCase().replace(/^#/,"");
+    const lista = D.terminos.filter(t => (!filtro.fav || t.fav) && (!filtro.tag || t.tags.includes(filtro.tag)) &&
+      (!q || [t.nombre,...t.alias,...t.tags].some(x=>x.toLowerCase().includes(q)))).sort((a,b)=>a.nombre.localeCompare(b.nombre,"es"));
+    dlg.querySelector(".hcuerpo").innerHTML = lista.map(t => { const ab = desplegado === t.id; return `<div class="item">
+      <div style="flex:1;min-width:0"><button class="abrir" data-abrir="${esc(t.id)}" style="width:100%">${esc(t.nombre)}
+        <small class="corto">${TIPOS[t.tipo]}${t.tags.length?" · "+t.tags.map(x=>"#"+esc(x)).join(" "):""}</small></button>
+        ${ab?`<div class="texto">${enlazar(t.texto, t.id)}</div><button class="tag" data-editar="${esc(t.id)}">Editar y etiquetar</button>`:""}</div>
+      <button class="icono corazon${t.fav?" on":""}" data-fav="${esc(t.id)}" title="Me interesa">${t.fav?"♥":"♡"}</button></div>`; }).join("")
+      || `<p class="ayuda">Nada con ese filtro.</p>`;
+  };
+  pintar();
+  dlg.oninput = ev => { if(ev.target.id === "fg"){ filtro.q = ev.target.value; pintar(); } };
+  dlg.onclick = ev => {
+    const b = ev.target.closest("button"); if(!b) return; ev.stopPropagation();
+    const d = b.dataset;
+    if(d.h === "cerrar") return dlg.close();
+    if(d.h === "soloFav"){ filtro.fav = !filtro.fav; b.classList.toggle("on"); return pintar(); }
+    if(d.tag){ filtro.tag = filtro.tag === d.tag ? "" : d.tag; return glosario(); }
+    if(d.abrir){ desplegado = desplegado === d.abrir ? null : d.abrir; return pintar(); }
+    if(d.fav){ const t = D.terminos.find(v=>v.id===d.fav); t.fav = !t.fav; guardar(); return pintar(); }
+    if(d.editar){ const t = D.terminos.find(v=>v.id===d.editar); dlg.close(); return formTermino(t); }
+    if(d.term){ const t = buscarTermino(d.term); if(!t){ dlg.close(); return formTermino(null, d.term); }
+      filtro = {q:t.nombre, tag:"", fav:false}; desplegado = t.id; return glosario(); }
+  };
+}
+
+let enFoco = null;
+const sucesosDe = x => x.eventos.map(id=>D.eventos.find(e=>e.id===id)).filter(Boolean).sort((a,b)=>a.anio-b.anio);
+const colorDe = e => D.lineas.find(l=>l.id===e.linea).color;
+function crearEstudio(nombre){ const x = {id:uid(), nombre, notas:"", eventos:[]}; D.estudios.push(x); guardar(); return x; }
+function irA(id){
+  const e = D.eventos.find(v=>v.id===id); ocultas.delete(e.linea); dibujar(); moverPuntero(e.anio);
+  const sc = $("#scroll"); sc.scrollLeft = xDe(e.anio) - sc.clientWidth/2; mostrar("ev", id);
+}
+function estudios(){
+  hoja(`<div class="htop">${cabecera("Mis estudios")}<form class="fila" style="flex-wrap:nowrap"><input type="text" name="n" placeholder="Nombre del nuevo estudio" required><button class="pri">Crear</button></form></div>
+    <div class="hcuerpo">${D.estudios.map(x=>`<div class="item"><button class="abrir" data-estudio="${esc(x.id)}">${esc(x.nombre)}<small>${sucesosDe(x).length} puntos</small></button></div>`).join("") || '<p class="ayuda">Crea tu primer estudio: por ejemplo, «La Reforma».</p>'}</div>`);
+  dlg.querySelector("form").onsubmit = ev => { ev.preventDefault(); const n = ev.target.n.value.trim(); if(n) verEstudio(crearEstudio(n).id); };
+  dlg.onclick = ev => {
+    const b = ev.target.closest("button"); if(!b) return; ev.stopPropagation();
+    if(b.dataset.h === "cerrar") return dlg.close();
+    if(b.dataset.estudio) verEstudio(b.dataset.estudio);
+  };
+}
+function verEstudio(id){
+  const x = D.estudios.find(v=>v.id===id), evs = sucesosDe(x);
+  hoja(`<div class="htop">${cabecera(esc(x.nombre), true)}<textarea rows="3" placeholder="Mis notas y conclusiones…">${esc(x.notas)}</textarea>
+    <div class="chips"><button class="tag" data-h="anadir">+ Añadir puntos</button><button class="tag" data-h="mapa">Ver en el mapa</button><button class="tag" data-h="nombre">Renombrar</button><button class="tag del" data-h="borrar">Eliminar estudio</button></div></div>
+    <div class="hcuerpo">${evs.map(e=>`<div class="item"><span class="bola" style="background:${colorDe(e)}"></span><button class="abrir" data-ir="${esc(e.id)}">${esc(e.titulo)}<small>${esc(fechaTxt(e))}</small></button><button class="icono" data-quitar="${esc(e.id)}" title="Quitar del estudio">✕</button></div>`).join("") || '<p class="ayuda">Aún no hay puntos. Añádelos aquí, o desde el mapa con «+ Estudio».</p>'}</div>`);
+  dlg.oninput = ev => { if(ev.target.tagName === "TEXTAREA"){ x.notas = ev.target.value; guardar(); } };
+  dlg.onclick = ev => {
+    const b = ev.target.closest("button"); if(!b) return; ev.stopPropagation();
+    const d = b.dataset;
+    if(d.h === "cerrar") return dlg.close();
+    if(d.h === "atras") return estudios();
+    if(d.h === "anadir") return elegirPuntos(id);
+    if(d.h === "mapa"){ enFoco = id; dlg.close(); ocultas.clear(); dibujar(); const p = sucesosDe(x)[0]; if(p){ moverPuntero(p.anio); $("#scroll").scrollLeft = xDe(p.anio) - 80; } return; }
+    if(d.h === "nombre"){ dlg.close(); return ventana("Renombrar estudio", `<label>Nombre<input name="n" required value="${esc(x.nombre)}"></label>`, [["Cancelar", () => verEstudio(id)],["Guardar", f => { x.nombre = f.elements.n.value.trim() || x.nombre; cambio(); setTimeout(()=>verEstudio(id)); }, "pri"]]); }
+    if(d.h === "borrar"){ dlg.close(); return confirmar("Se eliminará este estudio. Los sucesos siguen en el mapa.", () => { D.estudios = D.estudios.filter(v=>v.id!==id); if(enFoco===id) enFoco = null; cambio(); }); }
+    if(d.quitar){ x.eventos = x.eventos.filter(v=>v!==d.quitar); cambio(); return verEstudio(id); }
+    if(d.ir){ dlg.close(); return irA(d.ir); }
+  };
+}
+function elegirPuntos(id){
+  const x = D.estudios.find(v=>v.id===id); let q = "", linea = "";
+  hoja(`<div class="htop">${cabecera("Añadir puntos", true)}<input type="search" placeholder="Buscar suceso o año">
+    <div class="chips">${D.lineas.map(l=>`<button class="tag" data-linea-f="${esc(l.id)}">${esc(l.nombre)}</button>`).join("")}</div></div><div class="hcuerpo"></div>`);
+  const pintar = () => dlg.querySelector(".hcuerpo").innerHTML = D.eventos.filter(e=>(!linea||e.linea===linea) && (!q||(e.titulo+" "+fechaTxt(e)).toLowerCase().includes(q))).sort((a,b)=>a.anio-b.anio)
+    .map(e=>`<label class="item" style="margin:0;font-weight:400;font-size:15px;cursor:pointer"><span class="bola" style="background:${colorDe(e)}"></span><span style="flex:1">${esc(e.titulo)}<small>${esc(fechaTxt(e))}</small></span><input type="checkbox" value="${esc(e.id)}" ${x.eventos.includes(e.id)?"checked":""} style="width:auto;margin:4px 0"></label>`).join("");
+  pintar();
+  dlg.oninput = ev => {
+    const t = ev.target;
+    if(t.type === "search"){ q = t.value.toLowerCase(); pintar(); }
+    else if(t.type === "checkbox"){ x.eventos = t.checked ? [...new Set([...x.eventos, t.value])] : x.eventos.filter(v=>v!==t.value); cambio(); }
+  };
+  dlg.onclick = ev => {
+    const b = ev.target.closest("button"); if(!b) return; ev.stopPropagation();
+    if(b.dataset.h === "cerrar") return dlg.close();
+    if(b.dataset.h === "atras") return verEstudio(id);
+    if(b.dataset.lineaF){ linea = linea === b.dataset.lineaF ? "" : b.dataset.lineaF; dlg.querySelectorAll("[data-linea-f]").forEach(c=>c.classList.toggle("on", c.dataset.lineaF===linea)); pintar(); }
+  };
+}
+
+function formLineas(){
+  ventana("Líneas del mapa", D.lineas.map((l,i)=>`<div class="fila" style="margin:6px 0;flex-wrap:nowrap">
+      <input type="color" name="c${i}" value="${l.color}" style="width:52px;height:38px;padding:3px">
+      <input name="n${i}" value="${esc(l.nombre)}" required style="flex:1;min-width:0">
+      ${l.id==="iglesia"?"":`<button type="button" class="del" data-borrar="${esc(l.id)}">✕</button>`}</div>`).join("") +
+    `<label>Nueva línea (opcional)<input name="nueva" placeholder="Ej.: Misiones, Monacato, Arte"></label>
+     <label>Año en que se divide Oriente / Occidente<input name="cisma" type="number" required value="${D.cisma}"></label>`,
+    [["Cancelar"],["Guardar", f => {
+      D.lineas.forEach((l,i)=>{ l.nombre = f.elements["n"+i].value.trim() || l.nombre; l.color = f.elements["c"+i].value; });
+      const n = f.elements.nueva.value.trim(); if(n) D.lineas.push({id:uid(), nombre:n, color:"#2f7d5b"});
+      D.cisma = parseInt(f.elements.cisma.value,10); cambio();
+    }, "pri"]]);
+  dlg.querySelectorAll("[data-borrar]").forEach(b => b.onclick = () => {
+    const id = b.dataset.borrar, n = D.eventos.filter(e=>e.linea===id).length;
+    if(D.lineas.length < 2) return;
+    confirmar(`Se eliminará la línea y sus ${n} sucesos.`, () => { D.lineas = D.lineas.filter(l=>l.id!==id); D.eventos = D.eventos.filter(e=>e.linea!==id); cerrar(); cambio(); });
+  });
+}
+
+/* ---------- respaldos ---------- */
+function exportar(){
+  const a = document.createElement("a"), h = new Date(), dos = n => String(n).padStart(2,"0");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(D,null,2)], {type:"application/json"}));
+  a.download = `iglesia-respaldo-${h.getFullYear()}-${dos(h.getMonth()+1)}-${dos(h.getDate())}_${dos(h.getHours())}${dos(h.getMinutes())}.json`;
+  document.body.appendChild(a); a.click(); a.remove();
+}
+function combinar(n){
+  const unir = (a,b) => { const m = new Map(a.map(v=>[v.id,v])); b.forEach(v=>m.set(v.id,v)); return [...m.values()]; };
+  D.estudios = unir(D.estudios,n.estudios); D.lineas = unir(D.lineas,n.lineas); D.eventos = unir(D.eventos,n.eventos); D.terminos = unir(D.terminos,n.terminos);
+}
+$("#archivo").onchange = async ev => {
+  const f = ev.target.files[0]; ev.target.value = ""; if(!f) return;
+  let n;
+  try{ n = limpiar(JSON.parse(await f.text())); }
+  catch(_){ return ventana("No se pudo cargar", "<p>Ese archivo no es un respaldo válido de este mapa.</p>", [["Cerrar"]]); }
+  ventana("Cargar respaldo", `<p>El archivo tiene ${n.eventos.length} sucesos y ${n.terminos.length} fichas.</p>
+    <p class="ayuda"><b>Combinar</b> suma lo del archivo a lo que ya tienes. <b>Reemplazar</b> borra lo actual.</p>`,
+    [["Cancelar"],["Reemplazar", () => { D = n; ocultas.clear(); cerrar(); cambio(); }, "del"],["Combinar", () => { combinar(n); cerrar(); cambio(); }]]);
+};
+
+/* ---------- eventos de la página ---------- */
+document.addEventListener("click", ev => {
+  const b = ev.target.closest("[data-ev],[data-grupo],[data-term],[data-acc]");
+  const dentro = !!ev.target.closest("#panel");
+  if(!b){ if(!dentro && !ev.target.closest("dialog")) cerrar(); return; }
+  const rect = dlg.contains(b) ? null : b.getBoundingClientRect(), modo = dentro ? "dentro" : "";
+  if(dlg.open) dlg.close();
+  $("#globo").style.display = "none";
+  if(b.dataset.grupo) return mostrar("grupo", grupos[b.dataset.grupo], rect, modo);
+  if(b.dataset.ev) return mostrar("ev", b.dataset.ev, rect, modo);
+  if(b.dataset.term){
+    if(!buscarTermino(b.dataset.term)) return formTermino(null, b.dataset.term);
+    return mostrar("term", b.dataset.term, rect, modo);
+  }
+  const acc = b.dataset.acc;
+  if(acc === "cerrar") return cerrar();
+  if(acc === "fav"){ const t = buscarTermino(abierto.ref); t.fav = !t.fav; guardar(); return mostrar("term", abierto.ref, null, "atras"); }
+  if(acc === "aEstudio") return mostrar("aEstudio", abierto.ref, null, "dentro");
+  if(acc === "destacar"){
+    const e = D.eventos.find(v=>v.id===abierto.ref); e.destacado = !e.destacado; cambio();
+    return mostrar("ev", e.id, null, "atras");
+  }
+  if(acc === "acercar"){
+    const e = D.eventos.find(v=>v.id===abierto.ref[0]); moverPuntero(e.anio);
+    const sc = $("#scroll"); sc.scrollLeft = xDe(marcaAnio) - sc.clientWidth/2; return zoom(2.5);
+  }
+  if(acc === "atras"){ const a = historial.pop(); return mostrar(a.tipo, a.ref, null, "atras"); }
+  if(acc === "editEv") return formEvento(D.eventos.find(e=>e.id===abierto.ref));
+  if(acc === "delEv") return confirmar("Se eliminará este suceso.", () => { D.eventos = D.eventos.filter(e=>e.id!==abierto.ref); cerrar(); cambio(); });
+  const t = buscarTermino(abierto.ref);
+  if(acc === "editT") return formTermino(t);
+  if(acc === "delT") return confirmar("Se eliminará esta ficha.", () => { D.terminos = D.terminos.filter(v=>v!==t); cerrar(); cambio(); });
+});
+$("#filtros").onchange = ev => { const id = ev.target.dataset.linea; ev.target.checked ? ocultas.delete(id) : ocultas.add(id); dibujar(); };
+$("#bEvento").onclick = () => formEvento();
+$("#bTermino").onclick = () => formTermino();
+$("#bGlosario").onclick = () => { filtro.q = ""; desplegado = null; glosario(); };
+$("#bLineas").onclick = formLineas;
+$("#bExport").onclick = exportar;
+$("#bImport").onclick = () => $("#archivo").click();
+$("#buscar").oninput = dibujar;
+/* el zoom deja quieto en pantalla el año que señala el puntero */
+function zoom(k){
+  cerrar();
+  const sc = $("#scroll"); let px = xDe(marcaAnio) - sc.scrollLeft;
+  if(px < 0 || px > sc.clientWidth) px = sc.clientWidth/2;
+  ppa = Math.min(24, Math.max(.5, ppa*k)); dibujar();
+  sc.scrollLeft = xDe(marcaAnio) - px;
+}
+$("#bMas").onclick = () => zoom(1.4);
+$("#bMenos").onclick = () => zoom(1/1.4);
+document.addEventListener("keydown", ev => { if(ev.key === "Escape" && !dlg.open) cerrar(); });
+let arrastre = null;
+$("#scroll").addEventListener("pointerdown", ev => { if(ev.pointerType==="mouse" && !ev.target.closest("button,.eje,#puntero")) arrastre = ev.clientX + $("#scroll").scrollLeft; });
+addEventListener("pointermove", ev => { if(arrastre !== null) $("#scroll").scrollLeft = arrastre - ev.clientX; });
+addEventListener("pointerup", () => arrastre = null);
+let ultimo = 0;
+$("#scroll").addEventListener("scroll", () => { const x = $("#scroll").scrollLeft; if(abierto && Math.abs(x-ultimo) > 2) cerrar(); ultimo = x; });
+
+/* puntero: se arrastra desde la regla de años o desde la propia línea */
+let apuntando = false;
+function apuntar(ev){
+  const sc = $("#scroll"), r = sc.getBoundingClientRect();
+  if(ev.clientX > r.right - 30) sc.scrollLeft += 14; else if(ev.clientX < r.left + 30) sc.scrollLeft -= 14;
+  moverPuntero((ev.clientX - r.left + sc.scrollLeft - 40)/ppa + inicio);
+}
+$("#scroll").addEventListener("pointerdown", ev => { if(ev.target.closest(".eje,#puntero")){ ev.preventDefault(); apuntando = true; apuntar(ev); } });
+addEventListener("pointermove", ev => { if(apuntando) apuntar(ev); });
+for(const t of ["pointerup","pointercancel"]) addEventListener(t, () => apuntando = false);
+$("#scroll").addEventListener("wheel", ev => { if(ev.ctrlKey || ev.metaKey){ ev.preventDefault(); zoom(Math.exp(-ev.deltaY/300)); } }, {passive:false});
+document.addEventListener("keydown", ev => {
+  if(dlg.open || ev.target.closest("input,textarea,select") || !["ArrowLeft","ArrowRight"].includes(ev.key)) return;
+  ev.preventDefault();
+  moverPuntero(marcaAnio + (ev.key === "ArrowLeft" ? -1 : 1)*(ev.shiftKey ? 10 : 1));
+  const sc = $("#scroll"), x = xDe(marcaAnio);
+  if(x < sc.scrollLeft + 30 || x > sc.scrollLeft + sc.clientWidth - 30) sc.scrollLeft = x - sc.clientWidth/2;
+});
+
+/* nombre al pasar el mouse por un círculo */
+document.addEventListener("pointerover", ev => {
+  const g = $("#globo"), b = ev.pointerType === "mouse" && ev.target.closest("[data-globo]");
+  if(!b){ g.style.display = "none"; return; }
+  g.textContent = b.dataset.globo; g.style.display = "block";
+  const r = b.getBoundingClientRect();
+  g.style.left = Math.max(8, Math.min(innerWidth - g.offsetWidth - 8, r.left + r.width/2 - g.offsetWidth/2))+"px";
+  g.style.top = (r.top - g.offsetHeight - 8 > 4 ? r.top - g.offsetHeight - 8 : r.bottom + 8)+"px";
+});
+addEventListener("resize", () => dibujar());
+
+$("#panel").addEventListener("change", ev => {
+  const x = D.estudios.find(v=>v.id===ev.target.dataset.en); if(!x) return;
+  x.eventos = ev.target.checked ? [...new Set([...x.eventos, abierto.ref])] : x.eventos.filter(v=>v!==abierto.ref); cambio();
+});
+$("#panel").addEventListener("submit", ev => {
+  ev.preventDefault(); const n = ev.target.n.value.trim(); if(!n) return;
+  crearEstudio(n).eventos.push(abierto.ref); cambio(); mostrar("aEstudio", abierto.ref, null, "atras");
+});
+/* menús: se cierran al elegir o al tocar fuera */
+addEventListener("click", ev => {
+  document.querySelectorAll(".menu[open]").forEach(m => { if(!m.contains(ev.target) || ev.target.closest("button")) m.open = false; });
+}, true);
+$("#foco").onclick = () => { enFoco = null; dibujar(); };
+$("#bEstudio").onclick = () => estudios();
+
+guardar(); dibujar();
+</script>
+</body>
+</html>
